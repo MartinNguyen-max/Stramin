@@ -40,7 +40,7 @@ if (command === "list") {
   await show(await fetch(`${API}?${new URLSearchParams(auth)}`));
 } else if (command === "create") {
   const callbackUrl =
-    argument ?? "https://stramin.vercel.app/api/strava/webhook";
+    argument ?? "https://stramin.mmaxlab.com/api/strava/webhook";
   await show(
     await fetch(API, {
       method: "POST",
