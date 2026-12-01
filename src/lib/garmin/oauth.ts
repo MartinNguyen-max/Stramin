@@ -12,7 +12,8 @@ const API_BASE = "https://apis.garmin.com/partner-gateway/rest";
 export const PKCE_COOKIE = "garmin_pkce";
 
 function requireEnv(name: string): string {
-  const value = process.env[name];
+  // Trimmed: a value pasted into Vercel can carry a newline, which breaks the exact match Garmin needs.
+  const value = process.env[name]?.trim();
   if (!value) {
     throw new Error(`${name} is not set. See .env.example.`);
   }
