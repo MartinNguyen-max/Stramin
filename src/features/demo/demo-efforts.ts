@@ -14,12 +14,12 @@ import { loadDemoActivities } from "./demo-activities";
  * Demo best efforts: estimated from the demo history (with a few short pauses on runs), a "manual"
  * 5 km race like a real user would add, and power from the indoor rides.
  */
-export async function demoBestEfforts(): Promise<{
+export async function demoBestEfforts(today: string): Promise<{
   efforts: BestEffort[];
   activities: EffortActivity[];
   power: PowerBest[];
 }> {
-  const activities: EffortActivity[] = (await loadDemoActivities()).map(
+  const activities: EffortActivity[] = (await loadDemoActivities(today)).map(
     (activity) => ({
       ...activity,
       elapsedSeconds: Math.round(activity.movingSeconds * 1.02),

@@ -15,6 +15,7 @@ import {
 } from "@/features/profile/progress";
 import { EFFORT_SPORTS } from "@/lib/analytics/best-efforts";
 import { today } from "@/lib/dates";
+import { requestTimeZone } from "@/lib/time-zone-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Profile");
@@ -33,7 +34,8 @@ export default function DemoProfilePage() {
 async function DemoProfile() {
   await connection();
   const t = await getTranslations("Profile");
-  const { efforts, power, activities } = await demoBestEfforts();
+  const todayDate = today(await requestTimeZone());
+  const { efforts, power, activities } = await demoBestEfforts(todayDate);
   return (
     <>
       <section className="flex flex-col gap-3">
@@ -60,7 +62,7 @@ async function DemoProfile() {
       {activities && (
         <ProgressCard
           periods={PROGRESS_MONTHS.map((months) =>
-            progressOver(activities, today(), months, ownEfforts(efforts)),
+            progressOver(activities, todayDate, months, ownEfforts(efforts)),
           )}
           units="metric"
         />

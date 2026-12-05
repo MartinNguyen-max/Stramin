@@ -1,6 +1,6 @@
 import type { CalendarActivity } from "@/lib/analytics/calendar";
 import type { Sport } from "@/lib/analytics/sports";
-import { addDays, today, weekday } from "@/lib/dates";
+import { addDays, weekday } from "@/lib/dates";
 
 /**
  * Made-up training for the demo page (/demo): a triathlete's typical week with some randomness.
@@ -144,12 +144,15 @@ export function demoActivitiesOn(date: string): CalendarActivity[] {
   return activities;
 }
 
-/** Demo workouts in a range of days (inclusive), or the whole demo history. Never in the future. */
-export async function loadDemoActivities(range?: {
-  from: string;
-  to: string;
-}): Promise<CalendarActivity[]> {
-  const last = today();
+/**
+ * Demo workouts in a range of days (inclusive), or the whole demo history. Never after `today`
+ * (the visitor's own date, SET-7).
+ */
+export async function loadDemoActivities(
+  today: string,
+  range?: { from: string; to: string },
+): Promise<CalendarActivity[]> {
+  const last = today;
   const from = range && range.from > DEMO_START ? range.from : DEMO_START;
   const to = range && range.to < last ? range.to : last;
   const activities: CalendarActivity[] = [];

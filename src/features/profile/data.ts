@@ -3,6 +3,7 @@ import type { CurrentUser } from "@/features/auth/current-user";
 import { withRls } from "@/lib/db/rls";
 import { type Profile, profiles } from "@/lib/db/schema";
 import type { Units, WeekStart } from "@/lib/preferences";
+import { requestTimeZone } from "@/lib/time-zone-server";
 import type { Settings } from "./schemas";
 
 /**
@@ -46,18 +47,35 @@ export async function updatePreferences(
 }
 
 /**
- * Units and week start for a page, with defaults when the database can't be read, so a page still
- * renders. Pages start it alongside their other reads (`Promise.all`) instead of before them.
+ * Units, week start and time zone for a page, with defaults when the database can't be read, so a
+ * page still renders. The time zone is the one chosen in Settings, else the device's (SET-7).
+ * Pages start it alongside their other reads (`Promise.all`) instead of before them.
  */
 export async function getPreferences(
   user: CurrentUser,
   locale: Settings["locale"],
-): Promise<{ units: Units; weekStart: WeekStart }> {
+): Promise<{ units: Units; weekStart: WeekStart; timeZone: string }> {
   try {
     const profile = await getOrCreateProfile(user, locale);
-    return { units: profile.units, weekStart: profile.weekStart };
+    return {
+      units: profile.units,
+      weekStart: profile.weekStart,
+      timeZone: await requestTimeZone(profile.timeZone),
+    };
   } catch (error) {
     console.error("[profile] profile unavailable, using defaults", error);
-    return { units: "metric", weekStart: "monday" };
+    return {
+      units: "metric",
+      weekStart: "monday",
+      timeZone: await requestTimeZone(),
+    };
   }
+}
+
+/** The user's time zone (SET-7), for Server Actions that only need that. */
+export async function getTimeZone(
+  user: CurrentUser,
+  locale: Settings["locale"],
+): Promise<string> {
+  return (await getPreferences(user, locale)).timeZone;
 }

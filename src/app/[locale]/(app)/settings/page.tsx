@@ -53,6 +53,7 @@ async function SettingsContent() {
     units: profile?.units ?? "metric",
     weekStart: profile?.weekStart ?? "monday",
     locale,
+    timeZone: profile?.timeZone ?? null,
   };
 
   return (
@@ -64,7 +65,7 @@ async function SettingsContent() {
         {databaseAvailable ? (
           <SettingsForm
             // New values from the server (e.g. after a save) start the form fresh.
-            key={`${initial.units}-${initial.weekStart}-${initial.locale}`}
+            key={`${initial.units}-${initial.weekStart}-${initial.locale}-${initial.timeZone}`}
             initial={initial}
           />
         ) : (

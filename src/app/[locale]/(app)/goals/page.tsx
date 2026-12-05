@@ -49,20 +49,23 @@ async function GoalsContent({ searchParams }: { searchParams: SearchParams }) {
   const user = await getCurrentUser();
   const locale = (await getLocale()) as "en" | "da";
 
-  const [{ units, weekStart }, goals, { efforts, activities, power }] =
-    await Promise.all([
-      getPreferences(user, locale),
-      listGoals(user).catch((error): Goal[] | null => {
-        console.error("[goals] unavailable", error);
-        return null;
-      }),
-      loadBestEfforts(user),
-    ]);
+  const [
+    { units, weekStart, timeZone },
+    goals,
+    { efforts, activities, power },
+  ] = await Promise.all([
+    getPreferences(user, locale),
+    listGoals(user).catch((error): Goal[] | null => {
+      console.error("[goals] unavailable", error);
+      return null;
+    }),
+    loadBestEfforts(user),
+  ]);
   const twenty = power.find((entry) => entry.duration === 1200);
   const ftp = twenty ? twenty.watts * FTP_SHARE : null;
 
   const stats = activities
-    ? trainingStats(activities, today(), weekStart)
+    ? trainingStats(activities, today(timeZone), weekStart)
     : null;
   const distanceLabels = goalDistanceLabels(locale, {
     halfMarathon: tDistances("halfMarathon"),

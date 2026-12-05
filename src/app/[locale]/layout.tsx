@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { ServiceWorker } from "@/components/service-worker";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeTabIcon } from "@/components/theme-tab-icon";
+import { TimeZoneSync } from "@/components/time-zone-sync";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/site";
 import "../globals.css";
@@ -96,6 +97,7 @@ export default async function RootLayout({
             <ThemeTabIcon />
           </ThemeProvider>
           <ServiceWorker />
+          <TimeZoneSync />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -59,6 +59,7 @@ export async function CalendarSection({
   request,
   units,
   weekStart,
+  timeZone,
   load,
   notConnected,
   whenEmpty,
@@ -68,6 +69,8 @@ export async function CalendarSection({
   request: CalendarRequest;
   units: Units;
   weekStart: WeekStartDay;
+  /** The user's time zone, for "today" (SET-7). */
+  timeZone: string;
   load: ActivityLoader;
   notConnected: React.ReactNode;
   /** Shown instead of an empty calendar, e.g. while the first import runs (owner feedback H3). */
@@ -77,7 +80,7 @@ export async function CalendarSection({
 }) {
   // The calendar depends on today's date, so it's always rendered per request.
   await connection();
-  const today = todayDate();
+  const today = todayDate(timeZone);
 
   let period: CalendarPeriod;
   let activities: CalendarActivity[] | null;

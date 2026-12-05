@@ -90,7 +90,7 @@ All values are stored in **SI units** (meters, seconds, watts). Units are conver
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `profiles` | user_id, units, week_start, locale, indoor_filter_run, indoor_filter_bike | 1:1 with `auth.users` |
+| `profiles` | user_id, units, week_start, locale, time_zone, indoor_filter_run, indoor_filter_bike | 1:1 with `auth.users`. `time_zone` is an IANA name (SET-7); empty = automatic. |
 | `connections` | id, user_id, provider, provider_athlete_id, athlete_name, access_token_enc, refresh_token_enc, expires_at, scopes, import_state, imported_count, last_full_sync_at, last_sync_at, last_error | `provider` = strava / garmin (CON-6). **No grants and no RLS policies for users: only the server reads it** (admin connection, always filtered by user id). **Built 2026-11-10.** |
 | `activities` | id, user_id, provider, provider_activity_id, name, sport, sport_type, is_indoor, start_time, start_local, moving_seconds, elapsed_seconds, distance_m, elevation_m, fetched_at | `sport` ∈ swim/bike/run/strength/other. Users can only **read** their own rows (RLS); only the server writes. `start_local` is Strava's local time as text ("2026-11-02T07:15:00Z"). **Built 2026-11-10.** |
 | *(Storage)* `streams/{user_id}/{activity_id}` | time, distance, heartrate, watts, altitude | Compressed file per activity, not in Postgres ([ADR 0008](decisions/0008-stream-storage.md)) |
@@ -104,6 +104,12 @@ All values are stored in **SI units** (meters, seconds, watts). Units are conver
 | `api_usage` | provider, window, used, limit | Rate-limit tracking *(not built: usage headers are checked per run, ADR 0012)* |
 
 **Weeks** are grouped by `start_time_local` (the athlete's local time), using the user's week-start setting.
+
+### Dates and time zone (SET-7, 2026-12-05)
+- **Workouts** keep their own local day (Strava's `start_date_local`), so they never move between days.
+- **"Today"** is computed on the server in the **user's time zone**, never in the server's (Vercel runs in UTC; before this, Danish users saw yesterday between 00:00 and 01:00/02:00). The zone is, in order: the zone chosen in Settings (`profiles.time_zone`), else the device's zone from the `stramin-tz` cookie, else UTC.
+- The browser writes `stramin-tz` (its `Intl` time zone, 1 year) on every app start and refreshes the page once when it was missing or has changed (first visit, travel). `lib/dates.ts → today(timeZone)` does the math.
+- *Alternatives considered:* only the device cookie (no way to override it), or a fixed Europe/Copenhagen (wrong when travelling and for other users).
 **Training workouts** (TRN) are static content stored as typed TypeScript/JSON in the codebase, not in the database.
 
 ### Reading activities
@@ -118,6 +124,7 @@ All values are stored in **SI units** (meters, seconds, watts). Units are conver
 
 ### Small per-device preferences
 - The calendar's **period type** (HOME-8) is stored in a cookie, `stramin-calendar` (1 year), set by a Server Action. It's a view setting that can differ between phone and desktop, so it isn't stored in the database.
+- The device's **time zone** is stored in the cookie `stramin-tz` (see *Dates and time zone*).
 
 ## Security (PRIV, NFR)
 

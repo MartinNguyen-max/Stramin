@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { daysBetween } from "@/lib/dates";
+import { daysBetween, today } from "@/lib/dates";
 
 /** Days from today until the event (0 = today, negative = past). */
 export function daysUntil(eventDate: string, todayDate: string): number {
@@ -18,13 +18,14 @@ export function localToday(now: Date = new Date()): string {
 const noSubscription = () => () => {};
 
 /**
- * Today's date for countdowns: the server's date while rendering on the server and hydrating,
- * then the browser's local date (the user's own midnight, not the server's).
+ * Today's date for countdowns: the server's date while rendering on the server and hydrating, then
+ * the date in the user's time zone (SET-7), or the browser's own without one. So a page left open
+ * past midnight still moves on to the new day when it renders again.
  */
-export function useLocalToday(serverToday: string): string {
+export function useLocalToday(serverToday: string, timeZone?: string): string {
   return useSyncExternalStore(
     noSubscription,
-    () => localToday(),
+    () => (timeZone ? today(timeZone) : localToday()),
     () => serverToday,
   );
 }

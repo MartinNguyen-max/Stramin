@@ -1,6 +1,7 @@
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { ChevronDown, TrendingDown, TrendingUp } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { Details } from "@/components/ui/details";
 import { InfoTip } from "@/components/ui/info-tip";
 import { SPORT_BG, SPORT_TEXT } from "@/features/activities/sport-style";
 import type { WeeklyGoal } from "@/features/goals/weekly";
@@ -20,7 +21,7 @@ import { formatTotalDistance } from "@/lib/format";
 import type { Units } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { type SportProgress, weekProgress } from "../week-progress";
-import { DetailedChip } from "./activity-chip";
+import { CompactChip, DetailedChip } from "./activity-chip";
 import { CalendarLink } from "./calendar-shell";
 import { MobileCalendar } from "./mobile-calendar";
 import {
@@ -105,6 +106,9 @@ function DesktopGrid({ calendar, units }: CalendarProps) {
   const format = useFormatter();
   const firstWeek = calendar.weeks[0];
   const multiMonth = calendar.period.view !== "1m";
+  // More than a month (3M, a long custom period): compact rows, so it needs far less scrolling
+  // (owner feedback 2026-12-05). The month view keeps the full chips.
+  const compact = multiMonth;
 
   return (
     <div className="overflow-hidden rounded-2xl border bg-card">
@@ -127,7 +131,8 @@ function DesktopGrid({ calendar, units }: CalendarProps) {
           key={week.start}
           className={cn(
             GRID,
-            "min-h-28 border-b last:border-b-0",
+            compact ? "min-h-14" : "min-h-28",
+            "border-b last:border-b-0",
             multiMonth &&
               week.months.length > 0 &&
               "border-t-2 border-t-foreground/15 first-of-type:border-t-0",
@@ -155,16 +160,24 @@ function DesktopGrid({ calendar, units }: CalendarProps) {
               ))}
           </div>
           {week.days.map((day) => (
-            <DayCell key={day.date} day={day} units={units} />
+            <DayCell key={day.date} day={day} units={units} compact={compact} />
           ))}
-          <WeekTotalCell totals={week.totals} units={units} />
+          <WeekTotalCell totals={week.totals} units={units} compact={compact} />
         </div>
       ))}
     </div>
   );
 }
 
-function DayCell({ day, units }: { day: CalendarDay; units: Units }) {
+function DayCell({
+  day,
+  units,
+  compact,
+}: {
+  day: CalendarDay;
+  units: Units;
+  compact: boolean;
+}) {
   const format = useFormatter();
   const isFirstOfMonth = day.date.endsWith("-01");
   return (
@@ -190,15 +203,30 @@ function DayCell({ day, units }: { day: CalendarDay; units: Units }) {
             })
           : Number(day.date.slice(8))}
       </span>
-      {day.activities.map((activity) => (
-        <DetailedChip key={activity.id} activity={activity} units={units} />
-      ))}
+      {day.activities.map((activity) =>
+        compact ? (
+          <CompactChip key={activity.id} activity={activity} units={units} />
+        ) : (
+          <DetailedChip key={activity.id} activity={activity} units={units} />
+        ),
+      )}
     </div>
   );
 }
 
-/** Total hours first, then per sport its icon, time and distance (HOME-4, C1). */
-function WeekTotalCell({ totals, units }: { totals: Totals; units: Units }) {
+/**
+ * Total hours first, then per sport its icon, time and distance (HOME-4, C1). Compact (3M): only the
+ * hours and the sport bar.
+ */
+function WeekTotalCell({
+  totals,
+  units,
+  compact,
+}: {
+  totals: Totals;
+  units: Units;
+  compact: boolean;
+}) {
   const hours = useHours();
   if (totals.count === 0) {
     return (
@@ -213,9 +241,10 @@ function WeekTotalCell({ totals, units }: { totals: Totals; units: Units }) {
         {hours(totals.totalSeconds)}
       </span>
       <SportBar totals={totals} className="h-1.5" />
-      {trainedSports(totals).map((sport) => (
-        <SportLine key={sport} sport={sport} totals={totals} units={units} />
-      ))}
+      {!compact &&
+        trainedSports(totals).map((sport) => (
+          <SportLine key={sport} sport={sport} totals={totals} units={units} />
+        ))}
     </div>
   );
 }
@@ -448,14 +477,18 @@ function PeriodSummary({ calendar, units }: CalendarProps) {
         </p>
       )}
 
-      {/* One compact line: the total hours, then each trained sport's distance · time. */}
-      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-3 text-sm">
-        <span className="font-medium">{t("periodTotal")}</span>
-        {totals.count > 0 ? (
-          <>
-            <span className="font-semibold tabular-nums">
-              {hours(totals.totalSeconds)}
-            </span>
+      {/* Folded by default (owner feedback 2026-12-05: less clutter, mostly on phones): the total hours
+          stay visible, each trained sport's distance · time opens below. */}
+      <Details className="group/total border-t pt-3 text-sm">
+        <summary className="flex w-fit cursor-pointer list-none items-center gap-x-3 [&::-webkit-details-marker]:hidden">
+          <ChevronDown className="size-4 transition-transform group-open/total:rotate-180" />
+          <span className="font-medium">{t("periodTotal")}</span>
+          <span className="font-semibold tabular-nums">
+            {totals.count > 0 ? hours(totals.totalSeconds) : "–"}
+          </span>
+        </summary>
+        {totals.count > 0 && (
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2">
             {trainedSports(totals).map((sport) => (
               <SportLine
                 key={sport}
@@ -464,11 +497,9 @@ function PeriodSummary({ calendar, units }: CalendarProps) {
                 units={units}
               />
             ))}
-          </>
-        ) : (
-          <span className="text-muted-foreground">–</span>
+          </p>
         )}
-      </p>
+      </Details>
     </section>
   );
 }

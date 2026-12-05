@@ -10,27 +10,15 @@
   },
   "Landing": {
     "hero": {
-      "badge": "In development",
       "title": "Your training, finally clear.",
       "subtitle": "Connect Strava and see your swim, bike, run and strength training the way it should be shown: a clear calendar, weekly totals, your best efforts and goals. Free, and only for your eyes.",
       "signup": "Sign up free",
       "login": "Log in",
-      "demo": "See the demo",
-      "haveAccount": "Already have an account?"
-    },
-    "privacy": {
-      "title": "Your data stays yours",
-      "onlyYou": "Only you can see your data. No feeds, no leaderboards, no public profiles.",
-      "noAds": "No ads, no data selling and no AI training on your data.",
-      "control": "Export or permanently delete everything at any time."
+      "demo": "See the demo"
     },
     "showcase": {
       "sample": "Example data",
       "greeting": "Welcome, Martin"
-    },
-    "cta": {
-      "title": "See your own training like this",
-      "text": "Free, private and made for triathletes. Connecting Strava takes a minute."
     },
     "video": {
       "title": "Stramin in 30 seconds",
@@ -40,6 +28,7 @@
   "Footer": {
     "privacy": "Privacy policy",
     "guide": "Import your Garmin history",
+    "promise": "Free to use. Your data is only for you: never shared, sold or used for ads.",
     "disclaimer": "Stramin is an independent project and is not affiliated with, endorsed by or sponsored by Garmin or Strava."
   },
   "Privacy": {
@@ -188,6 +177,11 @@
     "account": {
       "title": "Account",
       "email": "Email"
+    },
+    "timeZone": {
+      "label": "Time zone",
+      "automatic": "Automatic",
+      "automaticWith": "Automatic ({zone})"
     },
     "theme": {
       "label": "Theme",

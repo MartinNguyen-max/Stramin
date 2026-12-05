@@ -50,14 +50,13 @@ async function HomeContent({
 
   const params = await searchParams;
   // Independent reads run at the same time (performance, 2026-11-12).
-  const [{ units, weekStart }, request, strava, weeklyGoal] = await Promise.all(
-    [
+  const [{ units, weekStart, timeZone }, request, strava, weeklyGoal] =
+    await Promise.all([
       getPreferences(user, locale),
       readCalendarRequest(params),
       getStravaStatus(user.id),
       getWeeklyGoalSafe(user),
-    ],
-  );
+    ]);
   const importing =
     strava.connected &&
     (strava.importState === "pending" || strava.importState === "running");
@@ -69,7 +68,7 @@ async function HomeContent({
       </h1>
       {!user.onboarded && <Onboarding name={user.name ?? ""} />}
       <StravaNotice code={params.strava} />
-      <EventsSection user={user} />
+      <EventsSection user={user} timeZone={timeZone} />
       {strava.connected && <StravaStatusBar status={strava} />}
       {!strava.connected && strava.unavailable ? (
         <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
@@ -87,6 +86,7 @@ async function HomeContent({
               request={request}
               units={units}
               weekStart={weekStart}
+              timeZone={timeZone}
               load={(range) => loadActivitiesIfConnected(user, range)}
               notConnected={<ConnectCard />}
               whenEmpty={importing ? <ImportWaiting /> : undefined}

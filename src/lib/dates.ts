@@ -26,9 +26,20 @@ export function isValidMonth(value: string): boolean {
   return MONTH_RE.test(value);
 }
 
-/** Today's date in UTC. */
-export function today(now: Date = new Date()): string {
-  return iso(now);
+/**
+ * Today's date in a time zone (an IANA name such as "Europe/Copenhagen"), SET-7. Always pass the
+ * user's zone: the server runs in UTC, where the day changes an hour or two after Danish midnight.
+ */
+export function today(timeZone: string, now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((entry) => entry.type === type)?.value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
 export function addDays(date: string, days: number): string {

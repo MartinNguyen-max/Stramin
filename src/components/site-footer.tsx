@@ -31,6 +31,7 @@ export function SiteFooter({ wide = false }: { wide?: boolean }) {
             GitHub
           </a>
         </nav>
+        <p>{t("promise")}</p>
         <p className="text-xs">{t("disclaimer")}</p>
       </div>
     </footer>

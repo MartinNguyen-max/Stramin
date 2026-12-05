@@ -7,6 +7,8 @@ import { DemoSpinner } from "@/features/demo/demo-spinner";
 import { Calculator } from "@/features/goals/components/calculator";
 import { GoalsTabs } from "@/features/goals/components/goals-tabs";
 import { goalDistanceLabels, plainBests } from "@/features/goals/form-data";
+import { today } from "@/lib/dates";
+import { requestTimeZone } from "@/lib/time-zone-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Goals.tabs");
@@ -27,7 +29,7 @@ async function DemoCalculator() {
   const t = await getTranslations("Goals");
   const tDistances = await getTranslations("Distances");
   const locale = await getLocale();
-  const { efforts } = await demoBestEfforts();
+  const { efforts } = await demoBestEfforts(today(await requestTimeZone()));
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <div className="flex flex-col gap-1">

@@ -1,12 +1,14 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { getLocale } from "next-intl/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/features/auth/current-user";
 import { EFFORT_SPORTS, isEffortDistance } from "@/lib/analytics/best-efforts";
 import { isValidDate, today } from "@/lib/dates";
 import { parseClock } from "@/lib/format";
 import { deleteManualEffort, saveManualEffort } from "./best-efforts-data";
+import { getTimeZone } from "./data";
 
 /** A best effort can't be longer than two days (catches typos like "1950" for 19:50 → still allowed as seconds). */
 const MAX_SECONDS = 48 * 3600;
@@ -42,8 +44,13 @@ export async function saveBestEffort(
     return { status: "error", error: "timeInvalid" };
   }
   const rawDate = String(formData.get("date") ?? "");
-  if (rawDate && (!isValidDate(rawDate) || rawDate > today())) {
-    return { status: "error", error: "dateInvalid" };
+  if (rawDate) {
+    // "In the future" by the user's own date (SET-7), not the server's.
+    const locale = (await getLocale()) as "en" | "da";
+    const timeZone = await getTimeZone(user, locale);
+    if (!isValidDate(rawDate) || rawDate > today(timeZone)) {
+      return { status: "error", error: "dateInvalid" };
+    }
   }
 
   try {

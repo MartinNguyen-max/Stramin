@@ -1,7 +1,9 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Details } from "@/components/ui/details";
 import { SPORT_BG } from "@/features/activities/sport-style";
 import { SportIcon } from "@/features/calendar/components/sport-lines";
 import { useHours, useTimeGap } from "@/i18n/use-hours";
@@ -19,7 +21,8 @@ const WORSE = "text-red-600 dark:text-red-400";
 
 /**
  * "You now vs. you X months ago" (owner feedback 2026-11-12): weekly training and best efforts back
- * then and now, per sport. Pick 3, 6 or 12 months.
+ * then and now, per sport. Pick 3, 6 or 12 months. Folded by default, only the title shows (owner
+ * feedback 2026-12-05: less clutter).
  */
 export function ProgressCard({
   periods,
@@ -35,47 +38,52 @@ export function ProgressCard({
   if (!period) return null;
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border bg-card p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col">
-          <h2 className="font-semibold">{t("title")}</h2>
-          <p className="text-sm text-muted-foreground">
-            {t("intro", {
-              date: format.dateTime(toDisplayDate(period.since), {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              }),
-            })}
-          </p>
+    <Details className="group/progress rounded-2xl border bg-card p-4">
+      <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+        <h2 className="font-semibold">{t("title")}</h2>
+        <ChevronDown className="size-4 transition-transform group-open/progress:rotate-180" />
+      </summary>
+      <div className="flex flex-col gap-4 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col">
+            <p className="text-sm text-muted-foreground">
+              {t("intro", {
+                date: format.dateTime(toDisplayDate(period.since), {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                }),
+              })}
+            </p>
+          </div>
+          <div className="flex gap-1 rounded-full border p-1 text-sm">
+            {periods.map((option) => (
+              <button
+                key={option.months}
+                type="button"
+                aria-pressed={option.months === months}
+                onClick={() => setMonths(option.months)}
+                className={cn(
+                  "rounded-full px-3 py-1 font-medium transition-colors",
+                  option.months === months
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t(`months.${option.months}`)}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex gap-1 rounded-full border p-1 text-sm">
-          {periods.map((option) => (
-            <button
-              key={option.months}
-              type="button"
-              aria-pressed={option.months === months}
-              onClick={() => setMonths(option.months)}
-              className={cn(
-                "rounded-full px-3 py-1 font-medium transition-colors",
-                option.months === months
-                  ? "bg-foreground text-background"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t(`months.${option.months}`)}
-            </button>
-          ))}
-        </div>
-      </div>
 
-      <Legend since={period.since} />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Training period={period} units={units} />
-        <Efforts period={period} />
+        <Legend since={period.since} />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Training period={period} units={units} />
+          <Efforts period={period} />
+        </div>
+        <p className="text-xs text-muted-foreground">{t("note")}</p>
       </div>
-      <p className="text-xs text-muted-foreground">{t("note")}</p>
-    </section>
+    </Details>
   );
 }
 

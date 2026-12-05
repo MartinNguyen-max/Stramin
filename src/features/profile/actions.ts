@@ -7,7 +7,7 @@ import { updatePreferences } from "./data";
 import { type Settings, settingsSchema } from "./schemas";
 
 /**
- * Saves a setting the moment it's picked (SET-1..3, owner feedback 2026-11-12: no Save button).
+ * Saves a setting the moment it's picked (SET-1..3, SET-7, owner feedback 2026-11-12: no Save button).
  * For the language it also sets next-intl's language cookie (as its own switch does), so the next
  * page load stays in the new language; the browser then reloads the app in it.
  */
@@ -31,7 +31,7 @@ export async function savePreference(
       sameSite: "lax",
     });
   }
-  // Pages kept in the browser (30 s, staleTimes) must show the new units and week start.
+  // Pages kept in the browser (30 s, staleTimes) must show the new units, week start and time zone.
   refresh();
   return { ok: true };
 }

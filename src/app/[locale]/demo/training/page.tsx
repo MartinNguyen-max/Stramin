@@ -9,6 +9,8 @@ import {
   TrainingView,
 } from "@/features/training/components/training-view";
 import { personalPaces } from "@/features/training/plan";
+import { today } from "@/lib/dates";
+import { requestTimeZone } from "@/lib/time-zone-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Training");
@@ -33,7 +35,9 @@ async function DemoTraining({
 }) {
   const params = readTrainingParams(await searchParams);
   await connection();
-  const { efforts, power } = await demoBestEfforts();
+  const { efforts, power } = await demoBestEfforts(
+    today(await requestTimeZone()),
+  );
   return (
     <TrainingView
       base="/demo/training"

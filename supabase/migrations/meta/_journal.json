@@ -78,6 +78,13 @@
       "when": 1794946767377,
       "tag": "20261117201927_lean_johnny_blaze",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796491461904,
+      "tag": "20261205172421_tricky_luckman",
+      "breakpoints": true
     }
   ]
 }

@@ -13,6 +13,7 @@ import {
   visibleRange,
 } from "@/lib/analytics/calendar";
 import { today } from "@/lib/dates";
+import { requestTimeZone } from "@/lib/time-zone-server";
 
 /**
  * The landing page shows the real Home page with example data (owner feedback 2026-11-12: "short;
@@ -22,9 +23,12 @@ import { today } from "@/lib/dates";
 
 async function demoHome() {
   await connection();
-  const serverToday = today();
+  const serverToday = today(await requestTimeZone());
   const period = resolvePeriod({ view: "1m" }, serverToday);
-  const activities = await loadDemoActivities(visibleRange(period, "monday"));
+  const activities = await loadDemoActivities(
+    serverToday,
+    visibleRange(period, "monday"),
+  );
   return {
     serverToday,
     calendar: buildCalendar(activities, period, "monday", serverToday),

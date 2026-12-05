@@ -38,7 +38,7 @@ async function ProfileContent() {
   const user = await getCurrentUser();
   const locale = (await getLocale()) as "en" | "da";
 
-  const [{ units }, { efforts, activities, manualAvailable, power }] =
+  const [{ units, timeZone }, { efforts, activities, manualAvailable, power }] =
     await Promise.all([getPreferences(user, locale), loadBestEfforts(user)]);
   const name = user.name ?? user.email ?? "";
 
@@ -105,7 +105,12 @@ async function ProfileContent() {
       {activities && (
         <ProgressCard
           periods={PROGRESS_MONTHS.map((months) =>
-            progressOver(activities, today(), months, ownEfforts(efforts)),
+            progressOver(
+              activities,
+              today(timeZone),
+              months,
+              ownEfforts(efforts),
+            ),
           )}
           units={units}
         />

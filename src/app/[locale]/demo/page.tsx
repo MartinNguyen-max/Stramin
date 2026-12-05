@@ -13,6 +13,7 @@ import { DemoSpinner } from "@/features/demo/demo-spinner";
 import { EventsStrip } from "@/features/events/components/events-strip";
 import { today } from "@/lib/dates";
 import { pageAlternates } from "@/lib/site";
+import { requestTimeZone } from "@/lib/time-zone-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Demo");
@@ -45,7 +46,8 @@ async function DemoHome({
   const request = await readCalendarRequest(await searchParams);
   // Rendered per request: the demo is built around today's date.
   await connection();
-  const serverToday = today();
+  const timeZone = await requestTimeZone();
+  const serverToday = today(timeZone);
   return (
     <>
       <EventsStrip events={demoEvents(serverToday)} serverToday={serverToday} />
@@ -54,7 +56,8 @@ async function DemoHome({
         request={request}
         units="metric"
         weekStart="monday"
-        load={loadDemoActivities}
+        timeZone={timeZone}
+        load={(range) => loadDemoActivities(serverToday, range)}
         notConnected={null}
         weeklyGoal={DEMO_WEEKLY_GOAL}
       />

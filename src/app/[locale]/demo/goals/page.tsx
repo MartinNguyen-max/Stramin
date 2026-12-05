@@ -9,6 +9,7 @@ import { GoalsTabs } from "@/features/goals/components/goals-tabs";
 import { trainingStats } from "@/features/goals/tips";
 import { FTP_SHARE } from "@/lib/analytics/power";
 import { today } from "@/lib/dates";
+import { requestTimeZone } from "@/lib/time-zone-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Goals");
@@ -27,10 +28,11 @@ export default function DemoGoalsPage() {
 async function DemoGoals() {
   await connection();
   const t = await getTranslations("Goals");
-  const { efforts, activities, power } = await demoBestEfforts();
+  const todayDate = today(await requestTimeZone());
+  const { efforts, activities, power } = await demoBestEfforts(todayDate);
   const twenty = power.find((entry) => entry.duration === 1200);
   const ftp = twenty ? twenty.watts * FTP_SHARE : null;
-  const stats = trainingStats(activities, today(), "monday");
+  const stats = trainingStats(activities, todayDate, "monday");
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <div className="flex flex-col gap-1">

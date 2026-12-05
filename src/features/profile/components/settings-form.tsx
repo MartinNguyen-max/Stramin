@@ -20,6 +20,11 @@ import {
   WEEK_STARTS,
   type WeekStart,
 } from "@/lib/preferences";
+import {
+  deviceTimeZone,
+  isValidTimeZone,
+  timeZoneOptions,
+} from "@/lib/time-zone";
 import { savePreference } from "../actions";
 import type { Settings } from "../schemas";
 
@@ -28,8 +33,8 @@ type Theme = (typeof THEMES)[number];
 const THEME_ICONS = { system: Monitor, light: Sun, dark: Moon };
 
 /**
- * Settings (SET-1..3, owner feedback 2026-11-12): every choice applies the moment it's tapped, no Save
- * button. Units and week start are saved on the profile; the theme is kept on this device. The
+ * Settings (SET-1..3, SET-7, owner feedback 2026-11-12): every choice applies the moment it's tapped, no
+ * Save button. Units, week start and time zone are saved on the profile; the theme is kept on this device. The
  * language is saved, then the whole app reloads in it (with the spinner), so every part of it changes;
  * the language shown is always the page's own (`useLocale`), never a remembered state.
  */
@@ -134,6 +139,20 @@ export function SettingsForm({ initial }: { initial: Settings }) {
             }))}
           />
         </Row>
+        <Row label={t("timeZone.label")}>
+          <TimeZoneSelect
+            label={t("timeZone.label")}
+            automaticLabel={(zone) =>
+              zone
+                ? t("timeZone.automaticWith", { zone: zoneName(zone) })
+                : t("timeZone.automatic")
+            }
+            value={values.timeZone}
+            disabled={pending}
+            mounted={mounted}
+            onChange={(timeZone) => change({ timeZone })}
+          />
+        </Row>
         <Row label={t("theme.label")}>
           <Segmented<Theme>
             label={t("theme.label")}
@@ -171,6 +190,55 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       </div>
     </div>
   );
+}
+
+/**
+ * The time zone (SET-7): "Automatic (the device's zone)" first, then every zone. The list comes from
+ * the browser, so it's only filled in after hydration (the server's list may differ).
+ */
+function TimeZoneSelect({
+  label,
+  automaticLabel,
+  value,
+  disabled,
+  mounted,
+  onChange,
+}: {
+  label: string;
+  automaticLabel: (deviceZone: string | null) => string;
+  value: string | null;
+  disabled: boolean;
+  mounted: boolean;
+  onChange: (value: string | null) => void;
+}) {
+  const zones = mounted ? timeZoneOptions(value ? [value] : []) : [];
+  return (
+    <select
+      aria-label={label}
+      value={value ?? ""}
+      disabled={disabled}
+      onChange={(event) => {
+        const next = event.target.value;
+        onChange(isValidTimeZone(next) ? next : null);
+      }}
+      className="h-10 w-full rounded-lg border border-input bg-background px-3 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 sm:w-72 sm:text-sm dark:bg-input/30"
+    >
+      <option value="">
+        {automaticLabel(mounted ? deviceTimeZone() : null)}
+      </option>
+      {!mounted && value && <option value={value}>{zoneName(value)}</option>}
+      {zones.map((zone) => (
+        <option key={zone} value={zone}>
+          {zoneName(zone)}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** "America/New_York" → "America/New York". */
+function zoneName(zone: string): string {
+  return zone.replaceAll("_", " ");
 }
 
 /** A setting: its name on the left (on top on phones), the choices on the right. */

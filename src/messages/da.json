@@ -10,27 +10,15 @@
   },
   "Landing": {
     "hero": {
-      "badge": "Under udvikling",
       "title": "Din træning, endelig overskuelig.",
       "subtitle": "Forbind Strava, og se din svømning, cykling, løb og styrketræning, som den bør vises: en klar kalender, ugens totaler, dine bedste præstationer og mål. Gratis, og kun for dine øjne.",
       "signup": "Opret gratis konto",
       "login": "Log ind",
-      "demo": "Se demoen",
-      "haveAccount": "Har du allerede en konto?"
-    },
-    "privacy": {
-      "title": "Dine data er dine",
-      "onlyYou": "Kun du kan se dine data. Ingen feeds, ingen ranglister, ingen offentlige profiler.",
-      "noAds": "Ingen reklamer, intet salg af data og ingen AI-træning på dine data.",
-      "control": "Eksportér eller slet alt permanent når som helst."
+      "demo": "Se demo"
     },
     "showcase": {
       "sample": "Eksempeldata",
       "greeting": "Velkommen, Martin"
-    },
-    "cta": {
-      "title": "Se din egen træning sådan her",
-      "text": "Gratis, privat og lavet til triatleter. Det tager et minut at forbinde Strava."
     },
     "video": {
       "title": "Stramin på 30 sekunder",
@@ -40,6 +28,7 @@
   "Footer": {
     "privacy": "Privatlivspolitik",
     "guide": "Importér din Garmin-historik",
+    "promise": "Gratis at bruge. Dine data er kun for dig: de bliver aldrig delt, solgt eller brugt til reklame.",
     "disclaimer": "Stramin er et uafhængigt projekt og er ikke tilknyttet, godkendt eller sponsoreret af Garmin eller Strava."
   },
   "Privacy": {
@@ -188,6 +177,11 @@
     "account": {
       "title": "Konto",
       "email": "E-mail"
+    },
+    "timeZone": {
+      "label": "Tidszone",
+      "automatic": "Automatisk",
+      "automaticWith": "Automatisk ({zone})"
     },
     "theme": {
       "label": "Tema",

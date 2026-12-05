@@ -6,7 +6,7 @@ import { authenticatedRole, authUid, authUsers } from "drizzle-orm/supabase";
 import { LOCALES, UNITS, WEEK_STARTS } from "../../preferences";
 
 /**
- * One row per user with their preferences (SET-1..3). 1:1 with `auth.users`.
+ * One row per user with their preferences (SET-1..3, SET-7). 1:1 with `auth.users`.
  * RLS: a user can only read, create and update their own row (PRIV-3).
  * Deleting the auth user deletes the profile (ACC-4).
  */
@@ -21,6 +21,8 @@ export const profiles = pgTable(
       .notNull()
       .default("monday"),
     locale: text("locale", { enum: LOCALES }).notNull().default("en"),
+    /** A chosen IANA time zone, e.g. "Europe/Copenhagen" (SET-7). Null = automatic (the device's). */
+    timeZone: text("time_zone"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

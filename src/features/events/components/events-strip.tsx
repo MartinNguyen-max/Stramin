@@ -9,20 +9,23 @@ import { EventDialog } from "./event-dialog";
 
 /**
  * The row of event countdowns at the top of Home (HOME-1, EVT-3, EVT-4).
- * Scrolls sideways; the last card adds an event. Past events are hidden (by the browser's own date).
+ * Scrolls sideways; the last card adds an event. Past events are hidden (by the user's own date, SET-7).
  */
 export function EventsStrip({
   events,
   userId,
   serverToday,
+  timeZone,
 }: {
   events: EventView[];
   /** Missing on the demo page: the cards are read-only there. */
   userId?: string;
   serverToday: string;
+  /** The user's time zone; missing on the demo and landing pages, which use the browser's. */
+  timeZone?: string;
 }) {
   const t = useTranslations("Events");
-  const today = useLocalToday(serverToday);
+  const today = useLocalToday(serverToday, timeZone);
   const [editing, setEditing] = useState<EventView | "new" | null>(null);
   const upcoming = events.filter((event) => event.date >= today);
 
