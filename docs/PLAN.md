@@ -80,7 +80,7 @@ The owner's request of 2026-11-10 (Garmin-style calendar, events, profile, goals
 - [x] Settings: time zone, Automatic (the device's) or a chosen zone (SET-7) *(migration applied 2026-12-05)*
 - [x] Landing page as clean as possible: no "In development" badge, **Log in** as the large button with **Sign up free** next to it and "See the demo" under them; the privacy section and the closing call to action are gone, with one privacy line in the footer instead
 - [x] "Total for the period" and "Your progress" folded by default
-- [x] 3M on a PC: compact calendar rows, so it needs far less scrolling (HOME-7)
+- [x] 3M on a PC: each month its own card under a large month title, with space between them (HOME-7; the compact rows tried first were dropped)
 
 ### M3.10 – Owner feedback 2026-11-15
 - [x] "This week" on every period and folding (open on 1M/3M, remembered per period type); replaces "only on 1M"

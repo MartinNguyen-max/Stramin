@@ -16,12 +16,12 @@ import type {
   Totals,
 } from "@/lib/analytics/calendar";
 import { SPORTS, type Sport } from "@/lib/analytics/sports";
-import { toDisplayDate } from "@/lib/dates";
+import { monthOf, toDisplayDate } from "@/lib/dates";
 import { formatTotalDistance } from "@/lib/format";
 import type { Units } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 import { type SportProgress, weekProgress } from "../week-progress";
-import { CompactChip, DetailedChip } from "./activity-chip";
+import { DetailedChip } from "./activity-chip";
 import { CalendarLink } from "./calendar-shell";
 import { MobileCalendar } from "./mobile-calendar";
 import {
@@ -102,13 +102,73 @@ export function TrainingCalendar({
 /* ---------------------------------------------------------- Desktop grid */
 
 function DesktopGrid({ calendar, units }: CalendarProps) {
+  if (calendar.period.view === "1m") {
+    return <GridCard weeks={calendar.weeks} units={units} />;
+  }
+  return (
+    <div className="flex flex-col gap-8">
+      {monthBlocks(calendar.weeks).map((weeks) => (
+        <MonthBlock key={weeks[0].start} weeks={weeks} units={units} />
+      ))}
+    </div>
+  );
+}
+
+/** The weeks split where a month starts (the week with the 1st opens the new month). */
+function monthBlocks(weeks: CalendarWeek[]): CalendarWeek[][] {
+  const blocks: CalendarWeek[][] = [];
+  for (const week of weeks) {
+    const last = blocks.at(-1);
+    if (!last || week.months.length > 0) blocks.push([week]);
+    else last.push(week);
+  }
+  return blocks;
+}
+
+/**
+ * One month of a longer period (3M, custom) on a PC: its own card under a large month title, with
+ * space between the months, so each month stands apart (owner feedback 2026-12-05). The title opens
+ * the month in the 1-month view.
+ */
+function MonthBlock({ weeks, units }: { weeks: CalendarWeek[]; units: Units }) {
   const t = useTranslations("Calendar");
   const format = useFormatter();
-  const firstWeek = calendar.weeks[0];
-  const multiMonth = calendar.period.view !== "1m";
-  // More than a month (3M, a long custom period): compact rows, so it needs far less scrolling
-  // (owner feedback 2026-12-05). The month view keeps the full chips.
-  const compact = multiMonth;
+  const months = weeks[0].months;
+  return (
+    <section className="flex flex-col gap-3">
+      <h3 className="flex flex-wrap items-baseline gap-x-3 text-xl font-semibold tracking-tight">
+        {months.map((month) => (
+          <CalendarLink
+            key={month}
+            query={{ view: "1m", month }}
+            title={t("openMonth")}
+            className="capitalize underline-offset-4 hover:underline"
+          >
+            {format.dateTime(toDisplayDate(`${month}-01`), {
+              month: "long",
+              year: "numeric",
+            })}
+          </CalendarLink>
+        ))}
+      </h3>
+      <GridCard weeks={weeks} units={units} month={months.at(-1)} />
+    </section>
+  );
+}
+
+/** Weekday header, then a row per week: week number · 7 days · week total. */
+function GridCard({
+  weeks,
+  units,
+  month,
+}: {
+  weeks: CalendarWeek[];
+  units: Units;
+  /** In a month block: days of other months are dimmed. */
+  month?: string;
+}) {
+  const t = useTranslations("Calendar");
+  const format = useFormatter();
 
   return (
     <div className="overflow-hidden rounded-2xl border bg-card">
@@ -119,24 +179,17 @@ function DesktopGrid({ calendar, units }: CalendarProps) {
         )}
       >
         <div className="px-2 py-2">{t("week")}</div>
-        {firstWeek.days.map((day) => (
+        {weeks[0].days.map((day) => (
           <div key={day.date} className="px-2 py-2">
             {format.dateTime(toDisplayDate(day.date), { weekday: "short" })}
           </div>
         ))}
         <div className="px-2 py-2">{t("weekTotal")}</div>
       </div>
-      {calendar.weeks.map((week) => (
+      {weeks.map((week) => (
         <div
           key={week.start}
-          className={cn(
-            GRID,
-            compact ? "min-h-14" : "min-h-28",
-            "border-b last:border-b-0",
-            multiMonth &&
-              week.months.length > 0 &&
-              "border-t-2 border-t-foreground/15 first-of-type:border-t-0",
-          )}
+          className={cn(GRID, "min-h-28 border-b last:border-b-0")}
         >
           <div className="flex min-w-0 flex-col gap-0.5 border-r px-2 py-1.5 text-xs">
             <span
@@ -145,24 +198,16 @@ function DesktopGrid({ calendar, units }: CalendarProps) {
             >
               {week.number}
             </span>
-            {multiMonth &&
-              week.months.map((month) => (
-                <CalendarLink
-                  key={month}
-                  query={{ view: "1m", month }}
-                  title={t("openMonth")}
-                  className="truncate font-semibold text-foreground underline-offset-2 hover:underline"
-                >
-                  {format.dateTime(toDisplayDate(`${month}-01`), {
-                    month: "short",
-                  })}
-                </CalendarLink>
-              ))}
           </div>
           {week.days.map((day) => (
-            <DayCell key={day.date} day={day} units={units} compact={compact} />
+            <DayCell
+              key={day.date}
+              day={day}
+              units={units}
+              otherMonth={month !== undefined && monthOf(day.date) !== month}
+            />
           ))}
-          <WeekTotalCell totals={week.totals} units={units} compact={compact} />
+          <WeekTotalCell totals={week.totals} units={units} />
         </div>
       ))}
     </div>
@@ -172,26 +217,27 @@ function DesktopGrid({ calendar, units }: CalendarProps) {
 function DayCell({
   day,
   units,
-  compact,
+  otherMonth = false,
 }: {
   day: CalendarDay;
   units: Units;
-  compact: boolean;
+  otherMonth?: boolean;
 }) {
   const format = useFormatter();
   const isFirstOfMonth = day.date.endsWith("-01");
+  const dimmed = !day.inPeriod || otherMonth;
   return (
     <div
       className={cn(
         "relative flex min-w-0 flex-col gap-1 border-r p-1",
-        !day.inPeriod && "bg-muted/40",
+        dimmed && "bg-muted/40",
         day.isToday && "z-10 ring-2 ring-foreground ring-inset",
       )}
     >
       <span
         className={cn(
           "px-0.5 text-xs tabular-nums",
-          day.inPeriod ? "text-foreground" : "text-muted-foreground",
+          dimmed ? "text-muted-foreground" : "text-foreground",
           day.isToday && "font-bold",
           isFirstOfMonth && "font-semibold",
         )}
@@ -203,30 +249,15 @@ function DayCell({
             })
           : Number(day.date.slice(8))}
       </span>
-      {day.activities.map((activity) =>
-        compact ? (
-          <CompactChip key={activity.id} activity={activity} units={units} />
-        ) : (
-          <DetailedChip key={activity.id} activity={activity} units={units} />
-        ),
-      )}
+      {day.activities.map((activity) => (
+        <DetailedChip key={activity.id} activity={activity} units={units} />
+      ))}
     </div>
   );
 }
 
-/**
- * Total hours first, then per sport its icon, time and distance (HOME-4, C1). Compact (3M): only the
- * hours and the sport bar.
- */
-function WeekTotalCell({
-  totals,
-  units,
-  compact,
-}: {
-  totals: Totals;
-  units: Units;
-  compact: boolean;
-}) {
+/** Total hours first, then per sport its icon, time and distance (HOME-4, C1). */
+function WeekTotalCell({ totals, units }: { totals: Totals; units: Units }) {
   const hours = useHours();
   if (totals.count === 0) {
     return (
@@ -241,10 +272,9 @@ function WeekTotalCell({
         {hours(totals.totalSeconds)}
       </span>
       <SportBar totals={totals} className="h-1.5" />
-      {!compact &&
-        trainedSports(totals).map((sport) => (
-          <SportLine key={sport} sport={sport} totals={totals} units={units} />
-        ))}
+      {trainedSports(totals).map((sport) => (
+        <SportLine key={sport} sport={sport} totals={totals} units={units} />
+      ))}
     </div>
   );
 }

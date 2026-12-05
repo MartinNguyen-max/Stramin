@@ -109,38 +109,6 @@ export function DetailedChip({ activity, units, className }: ChipProps) {
   );
 }
 
-/**
- * Multi-month view on a PC (3M, owner feedback 2026-12-05: less scrolling): one line, icon and time
- * (and distance when there is room). The title and every number are in the tooltip.
- */
-export function CompactChip({ activity, units, className }: ChipProps) {
-  const Icon = SPORT_ICON[activity.sport];
-  const { distance, time } = activityStats(activity, units);
-  return (
-    <StravaLink
-      activity={activity}
-      units={units}
-      className={cn(
-        "flex min-w-0 items-center gap-1 rounded-md border-l-[3px] px-1.5 py-0.5 text-[11px] leading-tight tabular-nums transition-colors hover:brightness-95 dark:hover:brightness-125",
-        SPORT_BORDER[activity.sport],
-        SPORT_TINT[activity.sport],
-        className,
-      )}
-    >
-      <Icon
-        aria-hidden
-        className={cn("size-3 shrink-0", SPORT_TEXT[activity.sport])}
-      />
-      <span className="truncate">
-        {time}
-        {distance && (
-          <span className="text-muted-foreground"> · {distance}</span>
-        )}
-      </span>
-    </StravaLink>
-  );
-}
-
 /** Phone list row: icon, title and the numbers on one line. */
 export function ActivityRow({ activity, units, className }: ChipProps) {
   const Icon = SPORT_ICON[activity.sport];
