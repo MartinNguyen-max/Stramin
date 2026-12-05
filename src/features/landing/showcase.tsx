@@ -1,19 +1,46 @@
 import { connection } from "next/server";
 import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { CalendarShell } from "@/features/calendar/components/calendar-shell";
 import { MobileCalendar } from "@/features/calendar/components/mobile-calendar";
-import { TrainingCalendar } from "@/features/calendar/components/training-calendar";
+import {
+  DesktopGrid,
+  PeriodSummary,
+  ThisWeekCard,
+  TrainingCalendar,
+} from "@/features/calendar/components/training-calendar";
 import { loadDemoActivities } from "@/features/demo/demo-activities";
+import {
+  DEMO_GOALS,
+  DEMO_WEEKLY_GOAL,
+  demoBestEfforts,
+} from "@/features/demo/demo-efforts";
 import { demoEvents } from "@/features/demo/demo-events";
 import { EventsStrip } from "@/features/events/components/events-strip";
+import { GoalCard } from "@/features/goals/components/goal-card";
+import { trainingStats } from "@/features/goals/tips";
+import { BestEffortsCard } from "@/features/profile/components/best-efforts-card";
+import { LevelCard } from "@/features/profile/components/level-card";
+import { ProgressCard } from "@/features/profile/components/progress-card";
+import {
+  ownEfforts,
+  PROGRESS_MONTHS,
+  progressOver,
+} from "@/features/profile/progress";
+import { WorkoutCard } from "@/features/training/components/workout-card";
+import { personalPaces } from "@/features/training/plan";
+import { workoutsFor } from "@/features/training/workouts";
 import {
   buildCalendar,
+  type CalendarRequest,
   resolvePeriod,
   visibleRange,
 } from "@/lib/analytics/calendar";
-import { today } from "@/lib/dates";
+import { FTP_SHARE } from "@/lib/analytics/power";
+import { addMonths, monthOf, today } from "@/lib/dates";
 import { requestTimeZone } from "@/lib/time-zone-server";
+import { type FeatureSlide, FeatureSlideshow } from "./feature-slideshow";
 
 /**
  * The landing page shows the real Home page with example data (owner feedback 2026-11-12: "short;
@@ -24,16 +51,21 @@ import { requestTimeZone } from "@/lib/time-zone-server";
 async function demoHome() {
   await connection();
   const serverToday = today(await requestTimeZone());
-  const period = resolvePeriod({ view: "1m" }, serverToday);
+  return {
+    serverToday,
+    calendar: await demoCalendar({ view: "1m" }, serverToday),
+    events: demoEvents(serverToday),
+  };
+}
+
+/** The demo calendar for a period, as on the demo's Home. */
+async function demoCalendar(request: CalendarRequest, serverToday: string) {
+  const period = resolvePeriod(request, serverToday);
   const activities = await loadDemoActivities(
     serverToday,
     visibleRange(period, "monday"),
   );
-  return {
-    serverToday,
-    calendar: buildCalendar(activities, period, "monday", serverToday),
-    events: demoEvents(serverToday),
-  };
+  return buildCalendar(activities, period, "monday", serverToday);
 }
 
 /** The hero: Home on PC (browser window) with the phone in front; on phones only the phone. */
@@ -73,34 +105,139 @@ export async function HeroDevices() {
 }
 
 /**
- * A short video of the app (owner feedback 2026-11-12, L2). Plays the voiced MP4 when it's there,
- * else the silent screen recording (the browser tries the sources in order).
+ * The main features as a slideshow (owner feedback 2026-12-05, replacing the 30-second video): each
+ * slide a small, inert picture of the real app with example data, in the page's language, and one
+ * short line.
  */
-export function LandingVideo() {
-  const t = useTranslations("Landing.video");
-  return (
-    <section className="flex flex-col items-center gap-5">
-      <div className="flex max-w-2xl flex-col items-center gap-2 text-center">
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {t("title")}
-        </h2>
-        <p className="text-muted-foreground">{t("text")}</p>
-      </div>
-      <div className="w-full max-w-4xl overflow-hidden rounded-2xl border bg-black shadow-xl">
-        {/* biome-ignore lint/a11y/useMediaCaption: a voice-over; the same content is on the page and in the demo. */}
-        <video
-          controls
-          playsInline
-          preload="metadata"
-          poster="/video/stramin-poster.png"
-          className="aspect-video w-full"
-        >
-          <source src="/video/stramin.mp4" type="video/mp4" />
-          <source src="/video/stramin.webm" type="video/webm" />
-        </video>
-      </div>
-    </section>
-  );
+export async function FeatureSlides() {
+  const t = await getTranslations("Landing.features");
+  const { serverToday, calendar, events } = await demoHome();
+  // A whole month and three months, so the calendar is full and the average week has finished weeks.
+  const [lastMonth, threeMonths, { efforts, activities, power }] =
+    await Promise.all([
+      demoCalendar(
+        { view: "1m", month: addMonths(monthOf(serverToday), -1) },
+        serverToday,
+      ),
+      demoCalendar({ view: "3m" }, serverToday),
+      demoBestEfforts(serverToday),
+    ]);
+  const twenty = power.find((entry) => entry.duration === 1200);
+  const ftp = twenty ? twenty.watts * FTP_SHARE : null;
+  const stats = trainingStats(activities, serverToday, "monday");
+  const paces = personalPaces(efforts, power);
+  const workouts = workoutsFor("run").slice(0, 3);
+
+  const slide = (
+    id:
+      | "calendar"
+      | "average"
+      | "thisWeek"
+      | "events"
+      | "bests"
+      | "predictions"
+      | "goals"
+      | "training"
+      | "progress",
+    width: number,
+    screen: ReactNode,
+  ): FeatureSlide => ({
+    id,
+    width,
+    screen,
+    title: t(`${id}.title`),
+    text: t(`${id}.text`),
+  });
+
+  const slides: FeatureSlide[] = [
+    slide(
+      "calendar",
+      1000,
+      <>
+        <div className="hidden md:block">
+          <DesktopGrid calendar={lastMonth} units="metric" />
+        </div>
+        <div className="md:hidden">
+          <MobileCalendar
+            weeks={lastMonth.weeks}
+            units="metric"
+            multiMonth={false}
+          />
+        </div>
+      </>,
+    ),
+    slide(
+      "average",
+      860,
+      <PeriodSummary calendar={threeMonths} units="metric" />,
+    ),
+    slide(
+      "thisWeek",
+      720,
+      <ThisWeekCard
+        calendar={calendar}
+        units="metric"
+        defaultOpen
+        weeklyGoal={DEMO_WEEKLY_GOAL}
+      />,
+    ),
+    slide(
+      "events",
+      700,
+      <EventsStrip events={events} serverToday={serverToday} />,
+    ),
+    slide(
+      "bests",
+      600,
+      <BestEffortsCard
+        sport="run"
+        efforts={efforts}
+        units="metric"
+        editable={false}
+      />,
+    ),
+    slide("predictions", 860, <LevelCard efforts={efforts} units="metric" />),
+    slide(
+      "goals",
+      600,
+      <GoalCard
+        goal={DEMO_GOALS[0]}
+        efforts={efforts}
+        stats={stats}
+        ftp={ftp}
+        units="metric"
+        readOnly
+        trainingBase="/demo/training"
+      />,
+    ),
+    slide(
+      "training",
+      860,
+      <div className="grid gap-4 md:grid-cols-3">
+        {workouts.map((workout) => (
+          <WorkoutCard
+            key={workout.id}
+            workout={workout}
+            paces={paces}
+            units="metric"
+          />
+        ))}
+      </div>,
+    ),
+    slide(
+      "progress",
+      860,
+      <ProgressCard
+        periods={PROGRESS_MONTHS.map((months) =>
+          progressOver(activities, serverToday, months, ownEfforts(efforts)),
+        )}
+        units="metric"
+        defaultOpen
+      />,
+    ),
+  ];
+
+  return <FeatureSlideshow slides={slides} />;
 }
 
 function Greeting() {

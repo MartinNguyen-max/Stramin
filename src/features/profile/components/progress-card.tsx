@@ -27,9 +27,12 @@ const WORSE = "text-red-600 dark:text-red-400";
 export function ProgressCard({
   periods,
   units,
+  defaultOpen = false,
 }: {
   periods: ProgressPeriod[];
   units: Units;
+  /** Open from the start (the landing page's feature slide). */
+  defaultOpen?: boolean;
 }) {
   const t = useTranslations("Profile.progress");
   const format = useFormatter();
@@ -38,7 +41,10 @@ export function ProgressCard({
   if (!period) return null;
 
   return (
-    <Details className="group/progress rounded-2xl border bg-card p-4">
+    <Details
+      open={defaultOpen}
+      className="group/progress rounded-2xl border bg-card p-4"
+    >
       <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
         <h2 className="font-semibold">{t("title")}</h2>
         <ChevronDown className="size-4 transition-transform group-open/progress:rotate-180" />

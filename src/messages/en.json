@@ -20,9 +20,46 @@
       "sample": "Example data",
       "greeting": "Welcome, Martin"
     },
-    "video": {
-      "title": "Stramin in 30 seconds",
-      "text": "From Strava to your calendar, goals, pace calculator and progress."
+    "features": {
+      "title": "What you get",
+      "previous": "Previous",
+      "next": "Next",
+      "calendar": {
+        "title": "All your training",
+        "text": "Every swim, ride, run and strength session in one calendar."
+      },
+      "average": {
+        "title": "Your average week",
+        "text": "Hours and distance per sport, at a glance."
+      },
+      "thisWeek": {
+        "title": "What's left this week",
+        "text": "See how far you are, and what's left to your goal."
+      },
+      "events": {
+        "title": "Count down to your races",
+        "text": "Add your events and see the days left."
+      },
+      "bests": {
+        "title": "Your best efforts",
+        "text": "Your fastest 5K, 10K, half and more, found for you."
+      },
+      "predictions": {
+        "title": "Your expected times",
+        "text": "Predicted race times and training paces from your bests."
+      },
+      "goals": {
+        "title": "Goals that keep you honest",
+        "text": "Set a target time and see if you're on track."
+      },
+      "training": {
+        "title": "Workouts for you",
+        "text": "Ideas with your own paces, for every sport."
+      },
+      "progress": {
+        "title": "Your progress",
+        "text": "You now, compared with you a few months ago."
+      }
     }
   },
   "Footer": {

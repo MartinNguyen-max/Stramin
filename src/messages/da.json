@@ -20,9 +20,46 @@
       "sample": "Eksempeldata",
       "greeting": "Velkommen, Martin"
     },
-    "video": {
-      "title": "Stramin på 30 sekunder",
-      "text": "Fra Strava til din kalender, dine mål, tempoberegneren og din udvikling."
+    "features": {
+      "title": "Det får du",
+      "previous": "Forrige",
+      "next": "Næste",
+      "calendar": {
+        "title": "Al din træning",
+        "text": "Hver svømmetur, cykeltur, løbetur og styrketræning i én kalender."
+      },
+      "average": {
+        "title": "Din gennemsnitsuge",
+        "text": "Timer og distance pr. sport, med ét blik."
+      },
+      "thisWeek": {
+        "title": "Hvad du mangler i denne uge",
+        "text": "Se hvor langt du er, og hvad der mangler til dit mål."
+      },
+      "events": {
+        "title": "Nedtælling til dine løb",
+        "text": "Tilføj dine events, og se hvor mange dage der er tilbage."
+      },
+      "bests": {
+        "title": "Dine bedste præstationer",
+        "text": "Dine hurtigste 5 km, 10 km, halvmaraton og mere, fundet for dig."
+      },
+      "predictions": {
+        "title": "Dine forventede tider",
+        "text": "Forventede løbstider og træningstempoer ud fra dine bedste."
+      },
+      "goals": {
+        "title": "Mål der holder dig på sporet",
+        "text": "Sæt en måltid, og se om du er på vej."
+      },
+      "training": {
+        "title": "Træning til dig",
+        "text": "Idéer med dine egne tempoer, til hver sport."
+      },
+      "progress": {
+        "title": "Din udvikling",
+        "text": "Dig nu, sammenlignet med dig for et par måneder siden."
+      }
     }
   },
   "Footer": {

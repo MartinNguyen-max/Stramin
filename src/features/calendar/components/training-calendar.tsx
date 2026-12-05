@@ -101,7 +101,7 @@ export function TrainingCalendar({
 
 /* ---------------------------------------------------------- Desktop grid */
 
-function DesktopGrid({ calendar, units }: CalendarProps) {
+export function DesktopGrid({ calendar, units }: CalendarProps) {
   if (calendar.period.view === "1m") {
     return <GridCard weeks={calendar.weeks} units={units} />;
   }
@@ -461,7 +461,7 @@ function WeekBars({
  * The average week is the main number, then the average per sport, then the period's total
  * (HOME-5, owner feedback C2). Averages use finished weeks only (H6).
  */
-function PeriodSummary({ calendar, units }: CalendarProps) {
+export function PeriodSummary({ calendar, units }: CalendarProps) {
   const t = useTranslations("Calendar");
   const tSports = useTranslations("Activities.sports");
   const hours = useHours();
@@ -542,7 +542,7 @@ function PeriodSummary({ calendar, units }: CalendarProps) {
  * in the corner says which, and where to change it. Below, the sports done, then per sport what's left and
  * whether it's over the average week, on one short line. It folds; the header with the hours stays visible (2026-11-15).
  */
-function ThisWeekCard({
+export function ThisWeekCard({
   calendar,
   units,
   defaultOpen,

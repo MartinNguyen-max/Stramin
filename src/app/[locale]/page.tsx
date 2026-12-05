@@ -6,7 +6,7 @@ import { ZoneSpinner } from "@/components/brand/zone-spinner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
-import { HeroDevices, LandingVideo } from "@/features/landing/showcase";
+import { FeatureSlides, HeroDevices } from "@/features/landing/showcase";
 import { Link } from "@/i18n/navigation";
 import { pageAlternates } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Public landing page (UI_SPEC §1): what Stramin is, shown with the real app and example data
  * (owner feedback L1). Kept as clean as possible (owner feedback 2026-12-05): the hero, the app and
- * the video; the privacy promise is one line in the footer. The text is static; the screens stream in.
+ * the feature slideshow; the privacy promise is one line in the footer. The text is static; the screens stream in.
  */
 export default function LandingPage() {
   const t = useTranslations("Landing");
@@ -68,7 +68,10 @@ export default function LandingPage() {
           </Suspense>
         </section>
 
-        <LandingVideo />
+        {/* The main features, one slide each (owner feedback 2026-12-05). */}
+        <Suspense fallback={<ShowcaseSpinner />}>
+          <FeatureSlides />
+        </Suspense>
       </main>
 
       <SiteFooter wide />
