@@ -74,9 +74,12 @@ async function upsertActivities(
       .insert(activities)
       .values(rows)
       .onConflictDoUpdate({
-        target: [activities.provider, activities.providerActivityId],
+        target: [
+          activities.userId,
+          activities.provider,
+          activities.providerActivityId,
+        ],
         set: {
-          userId: sql`excluded.user_id`,
           name: sql`excluded.name`,
           sport: sql`excluded.sport`,
           sportType: sql`excluded.sport_type`,
