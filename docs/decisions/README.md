@@ -18,6 +18,7 @@ ADRs are never rewritten. If a decision changes, write a new ADR that *supersede
 | [0011](0011-best-efforts-v1.md) | Best efforts v1: estimated from activity summaries, plus manual values | Accepted (to review) |
 | [0012](0012-strava-sync-v1.md) | Strava sync v1: summaries, webhook + hourly job, no queue yet | Accepted (to review) |
 | [0013](0013-exact-efforts-and-power.md) | Exact run best efforts and bike power from a few detail requests | Accepted (to review) |
+| [0014](0014-garmin-sync-and-uploads.md) | Garmin sync, uploads and duplicates | Accepted (to review) |
 
 ## Template
 

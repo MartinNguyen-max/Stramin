@@ -16,7 +16,7 @@
 ## Screen map
 
 ```
-Landing ── Log in / Sign up ── Connect Strava ── Home
+Landing ── Log in / Sign up ── Connect Garmin / Strava or Upload ── Home
    │                                              │
  Demo (example data)      ┌───────────┬───────────┼───────────┐
                         Goals      Training     Profile    Settings ⚙
@@ -171,9 +171,21 @@ Your running level: VDOT 50.6
 | Section | Content | Req |
 |---|---|---|
 | **Preferences** | Units · Week start · Language · **Theme** (Device / Light / Dark, saved on the device) as pill buttons that apply at once, no Save button; "Saved ✓" after a change. **Time zone**: a dropdown, "Automatic (Europe/Copenhagen)" first, then every zone; also applies at once. Indoor/outdoor later. | SET-1..4, SET-7 |
-| **Connections** | Strava: "Connect with Strava" (orange), or "Connected as {name}", last sync, **Refresh** and **Disconnect** (asks once more; deletes the Strava workouts). Garmin: coming soon. | SET-5, CON-2, CON-5 |
+| **Connections** | Strava: "Connect with Strava" (orange), or "Connected as {name}", last sync, **Refresh** and **Disconnect** (asks once more; deletes the Strava workouts). Garmin: "Connect Garmin", or "Connected", the last workout received and **Disconnect** (asks once more; deletes the Garmin workouts, uploads stay). **Upload**: a link to the Upload page. A note at the top after connecting Garmin (`?garmin=connected/denied/failed/taken/permission`). | SET-5, CON-2, CON-5, CON-7 |
 | **Privacy** | Export data · Delete account · Privacy policy | PRIV-1, PRIV-2, PRIV-5 |
 | **Account** | Name · Log out | ACC-5, ACC-2 |
+
+## 8. Upload (`/upload`, 2026-12-11)
+
+Reached from Settings → Connections, the "Connect" card on Home and the Garmin bar above the calendar.
+
+| Section | Content | Req |
+|---|---|---|
+| **Upload files** | A drop zone ("Choose files or drop them here"): Strava's or Garmin's export ZIP, or .fit/.gpx/.tcx files (also .gz). The browser reads them and shows "Reading …", then "Saving 400 of 1,200 …", then "1,200 workouts saved. 80 of them were already in Stramin and are shown once." Files it couldn't read are listed. "Where do I get my data?" folds open with Strava's and Garmin's export steps. | CON-10 |
+| **Add one workout** | Sport, name (optional), date, start time, duration (h:mm:ss, formats itself), distance in km or miles (optional). | CON-11 |
+| **Remove uploads** | Only when there are uploads: the count and "Remove all uploads" (asks once more). Strava and Garmin workouts stay. | CON-10 |
+
+**Home:** with Garmin connected, a line above the calendar: "Garmin: last workout 2 hours ago" and an **Upload** button. Without any connection or upload, the "Connect" card offers Connect Garmin, Connect with Strava and Upload workouts. A workout opens on Strava or on Garmin Connect, depending on where it came from (Garmin attribution, NFR-5b); uploaded files have no link.
 
 ---
 

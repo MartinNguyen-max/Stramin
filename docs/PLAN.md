@@ -75,6 +75,20 @@ The owner's request of 2026-11-10 (Garmin-style calendar, events, profile, goals
 
 ✅ **Done when:** the owner has reviewed the new Home and pages on a preview, and the migrations are applied.
 
+### M3.12 – Garmin as the main source, uploads *(work mode, 2026-12-11, [ADR 0014](decisions/0014-garmin-sync-and-uploads.md))*
+The owner lost Strava API access (subscription ended). Garmin becomes the main source; history comes from uploads.
+- [x] Garmin OAuth (PKCE), encrypted tokens, Settings: connect / last workout / disconnect (CON-7)
+- [x] Garmin webhook: activities, details (moving time, power), edits, permission changes, verified deregistrations
+- [x] Ask Garmin for the last month right after connecting (where Garmin allows it); hourly token refresh
+- [x] Upload page: Strava/Garmin export ZIP, .fit/.gpx/.tcx files, read in the browser (CON-10)
+- [x] One workout typed in by hand (CON-11); "Remove all uploads"
+- [x] Duplicate detection when reading, Garmin's copy first (CON-9)
+- [x] Home and Profile work without Strava; workouts link to Strava or Garmin Connect
+- [x] Privacy policy: uploads (date 2026-12-11)
+- [ ] Owner: `supabase db push` (new unique index), push, merge
+- [ ] Owner: Garmin developer portal: webhook URL `https://stramin.mmaxlab.com/api/garmin/webhook` enabled for activities, activity details, manually updated activities, deregistrations and user permission changes; redirect URL = `GARMIN_REDIRECT_URI`
+- [ ] Owner: connect Garmin, upload the Strava export ZIP, check the calendar for duplicates
+
 ### M3.11 – Owner feedback 2026-12-05
 - [x] Fix: "today" was computed in UTC on the server, so the app showed yesterday between 00:00 and 01:00 Danish time. It now uses the user's time zone (SET-7).
 - [x] Settings: time zone, Automatic (the device's) or a chosen zone (SET-7) *(migration applied 2026-12-05)*
@@ -176,11 +190,12 @@ The owner's request of 2026-11-10 (Garmin-style calendar, events, profile, goals
 - [ ] Replace Claude's placeholder workouts with your own *(owner: you)*
 - [ ] Heart-rate zones in bpm (needs max/threshold heart rate)
 
-### M10 – Garmin *(starts when Garmin approves)*
-- [ ] Garmin OAuth + push webhook (CON-7)
-- [ ] Map Garmin activities into the same model
-- [ ] Duplicate detection: match on sport, start time, duration and distance within tolerances (CON-9)
-- [ ] One-time history import from a Garmin/Strava export ZIP, with a guide page (CON-10). Garmin's API gives no history, so this is the history option for Garmin-only users.
+### M10 – Garmin *(built in M3.12, 2026-12-11)*
+- [x] Garmin OAuth + push webhook (CON-7)
+- [x] Map Garmin activities into the same model
+- [x] Duplicate detection: match on sport, start time, duration and distance within tolerances (CON-9)
+- [x] History import from a Garmin/Strava export ZIP or single files, with a guide page (CON-10)
+- [ ] Exact run best efforts from Garmin's samples (today: estimates, ADR 0011)
 
 ✅ **Done when:** a Garmin-only user gets the same experience as a Strava user.
 
@@ -206,4 +221,4 @@ The owner's request of 2026-11-10 (Garmin-style calendar, events, profile, goals
   - **A. Recent first, rest in the background.** Fetch the last 3 months first (1 Strava request), show Home right away, then import the older history in the background. If the user picks a longer period before that is done, fetch that range first. *Recommendation:* records (M7) and "all time" averages still get the full history.
   - **B. Only on demand.** Fetch older data only when the user picks a longer period. Fewer requests, but records and averages would be incomplete, and every first look at an old period waits for Strava.
 
-- [ ] **Duplicates (M10):** exact tolerances (e.g. start ±5 min, duration/distance ±5 %), and which version is shown. *Recommendation: Garmin, because it is the original device data and isn't limited to 7 days.* To be decided before M10.
+- [x] **Duplicates (M10):** decided in [ADR 0014](decisions/0014-garmin-sync-and-uploads.md): start ±5 min, duration/distance ±15 %, Garmin's copy shown first.
