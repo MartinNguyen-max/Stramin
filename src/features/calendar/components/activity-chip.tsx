@@ -1,12 +1,11 @@
 import { useTranslations } from "next-intl";
+import { activityLink } from "@/features/activities/activity-url";
 import {
   SPORT_BORDER,
   SPORT_ICON,
   SPORT_TEXT,
   SPORT_TINT,
 } from "@/features/activities/sport-style";
-import { stravaActivityUrl } from "@/features/activities/strava-url";
-import { DEMO_ID_PREFIX } from "@/features/demo/demo-activities";
 import type { CalendarActivity } from "@/lib/analytics/calendar";
 import {
   formatClock,
@@ -45,8 +44,11 @@ type ChipProps = {
   className?: string;
 };
 
-/** Opens the workout on Strava in a new tab (ACT-4). */
-function StravaLink({
+/**
+ * Opens the workout on Strava or Garmin Connect in a new tab (ACT-4, NFR-5b: Garmin data names Garmin).
+ * Uploaded files, workouts typed in by hand and demo workouts have no page to open.
+ */
+function SourceLink({
   activity,
   units,
   className,
@@ -55,21 +57,23 @@ function StravaLink({
 }: ChipProps & { style?: React.CSSProperties; children: React.ReactNode }) {
   const t = useTranslations("Calendar");
   const description = useDescription(activity, units);
-  // Demo workouts (/demo) don't exist on Strava.
-  if (activity.id.startsWith(DEMO_ID_PREFIX)) {
+  const link = activityLink(activity.id);
+  if (!link) {
     return (
       <span title={description} className={className} style={style}>
         {children}
       </span>
     );
   }
+  const label = link.site === "garmin" ? t("viewOnGarmin") : t("viewOnStrava");
   return (
     <a
-      href={stravaActivityUrl(activity.id)}
+      href={link.url}
       target="_blank"
       rel="noopener noreferrer"
-      title={`${description}\n${t("viewOnStrava")}`}
-      aria-label={`${description}. ${t("viewOnStrava")}`}
+      title={`${description}
+${label}`}
+      aria-label={`${description}. ${label}`}
       className={className}
       style={style}
     >
@@ -83,7 +87,7 @@ export function DetailedChip({ activity, units, className }: ChipProps) {
   const Icon = SPORT_ICON[activity.sport];
   const { distance, pace, time } = activityStats(activity, units);
   return (
-    <StravaLink
+    <SourceLink
       activity={activity}
       units={units}
       className={cn(
@@ -105,7 +109,7 @@ export function DetailedChip({ activity, units, className }: ChipProps) {
         {pace && <span>{pace}</span>}
         <span>{time}</span>
       </span>
-    </StravaLink>
+    </SourceLink>
   );
 }
 
@@ -114,7 +118,7 @@ export function ActivityRow({ activity, units, className }: ChipProps) {
   const Icon = SPORT_ICON[activity.sport];
   const { distance, pace, time } = activityStats(activity, units);
   return (
-    <StravaLink
+    <SourceLink
       activity={activity}
       units={units}
       className={cn(
@@ -134,6 +138,6 @@ export function ActivityRow({ activity, units, className }: ChipProps) {
           {[distance, pace, time].filter(Boolean).join(" · ")}
         </span>
       </span>
-    </StravaLink>
+    </SourceLink>
   );
 }

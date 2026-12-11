@@ -7,6 +7,7 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { RetryBoundary } from "@/components/retry-boundary";
 import { ConnectCard } from "@/features/activities/components/connect-card";
 import {
+  getGarminStatus,
   getStravaStatus,
   loadActivitiesIfConnected,
 } from "@/features/activities/data";
@@ -16,6 +17,8 @@ import {
   readCalendarRequest,
 } from "@/features/calendar/components/calendar-section";
 import { EventsSection } from "@/features/events/components/events-section";
+import { GarminNotice } from "@/features/garmin/components/garmin-notice";
+import { GarminStatusBar } from "@/features/garmin/components/garmin-status-bar";
 import { getWeeklyGoalSafe } from "@/features/goals/weekly-data";
 import { Onboarding } from "@/features/onboarding/onboarding";
 import { getPreferences } from "@/features/profile/data";
@@ -50,11 +53,12 @@ async function HomeContent({
 
   const params = await searchParams;
   // Independent reads run at the same time (performance, 2026-11-12).
-  const [{ units, weekStart, timeZone }, request, strava, weeklyGoal] =
+  const [{ units, weekStart, timeZone }, request, strava, garmin, weeklyGoal] =
     await Promise.all([
       getPreferences(user, locale),
       readCalendarRequest(params),
       getStravaStatus(user.id),
+      getGarminStatus(user.id),
       getWeeklyGoalSafe(user),
     ]);
   const importing =
@@ -68,9 +72,13 @@ async function HomeContent({
       </h1>
       {!user.onboarded && <Onboarding name={user.name ?? ""} />}
       <StravaNotice code={params.strava} />
+      <GarminNotice code={params.garmin} />
       <EventsSection user={user} timeZone={timeZone} />
       {strava.connected && <StravaStatusBar status={strava} />}
-      {!strava.connected && strava.unavailable ? (
+      {garmin.connected && (
+        <GarminStatusBar status={garmin} live={!strava.connected} />
+      )}
+      {!strava.connected && !garmin.connected && strava.unavailable ? (
         <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
           {t("unavailable")}
         </p>

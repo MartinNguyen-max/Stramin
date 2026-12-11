@@ -1,32 +1,44 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
+import { after, type NextRequest, NextResponse } from "next/server";
+import { handleGarminPush } from "@/features/garmin/sync";
+
+/** Processing continues after the answer, so give it time. */
+export const maxDuration = 60;
+
+function fromGarmin(request: NextRequest): boolean {
+  const expected = process.env.GARMIN_CLIENT_ID?.trim();
+  const given = request.headers.get("garmin-client-id") ?? "";
+  if (!expected) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 /**
- * SPIKE – Garmin connection test.
- * Garmin pushes activity data here. Garmin requires a fast 200 response, so we only log a
- * short, non-sensitive summary (no GPS, no samples) to prove that data arrives.
- * The real integration (queue + storage) replaces this.
+ * Garmin pushes new and edited activities, permission changes and deregistrations here (CON-7, ADR 0014).
+ * Garmin needs a 200 within 30 seconds, so we answer at once and process the push afterwards.
+ * Garmin retries a push that didn't get a 200.
  */
 export async function POST(request: NextRequest) {
-  const clientId = request.headers.get("garmin-client-id");
-  if (clientId !== process.env.GARMIN_CLIENT_ID) {
+  if (!fromGarmin(request)) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
-
-  const body = (await request.json()) as Record<string, unknown[]>;
-
-  for (const [summaryType, items] of Object.entries(body)) {
-    for (const item of items as Record<string, unknown>[]) {
-      const summary = (item.summary as Record<string, unknown>) ?? item;
-      console.info("[garmin-spike] received", {
-        summaryType,
-        activityType: summary.activityType,
-        startTimeInSeconds: summary.startTimeInSeconds,
-        durationInSeconds: summary.durationInSeconds,
-        distanceInMeters: summary.distanceInMeters,
-        samples: Array.isArray(item.samples) ? item.samples.length : undefined,
-      });
-    }
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 400 });
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ ok: false }, { status: 400 });
   }
 
+  after(async () => {
+    try {
+      await handleGarminPush(body as Record<string, unknown>);
+    } catch (error) {
+      console.error("[garmin] push failed", error);
+    }
+  });
   return NextResponse.json({ ok: true });
 }

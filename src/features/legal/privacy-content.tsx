@@ -5,7 +5,7 @@
 
 const CONTACT_NAME = "Martin Nguyen";
 const CONTACT_EMAIL = "martintn09@gmail.com";
-export const PRIVACY_LAST_UPDATED = "2026-11-09";
+export const PRIVACY_LAST_UPDATED = "2026-12-11";
 
 export function PrivacyEn() {
   return (
@@ -37,7 +37,8 @@ export function PrivacyEn() {
         <li>
           <strong>Activity data:</strong> sport type, date, duration, distance,
           heart rate, power and elevation, to show your statistics, best efforts
-          and progress.
+          and progress. It comes from Garmin, Strava, or files and workouts you
+          upload yourself.
         </li>
         <li>
           <strong>Content you add:</strong> goals, events, event images and
@@ -46,7 +47,9 @@ export function PrivacyEn() {
       </ul>
       <p>
         We do <strong>not</strong> store GPS location or route data. We never
-        ask for or store your Garmin or Strava password.
+        ask for or store your Garmin or Strava password. Files you upload are
+        read in your browser: only the summary of each workout is sent to
+        Stramin, never the GPS track.
       </p>
 
       <h2>How we use your data</h2>
@@ -99,6 +102,7 @@ export function PrivacyEn() {
         </li>
         <li>
           When you disconnect a service, all data from that service is deleted.
+          Workouts you uploaded stay until you remove them on the Upload page.
         </li>
         <li>
           When you delete your account, all your data is permanently deleted.
@@ -166,7 +170,8 @@ export function PrivacyDa() {
         <li>
           <strong>Aktivitetsdata:</strong> sportstype, dato, varighed, distance,
           puls, watt og højdemeter, for at vise din statistik, dine bedste
-          præstationer og din udvikling.
+          præstationer og din udvikling. De kommer fra Garmin, Strava eller
+          filer og træninger, du selv uploader.
         </li>
         <li>
           <strong>Indhold du tilføjer:</strong> mål, begivenheder, billeder og
@@ -176,6 +181,8 @@ export function PrivacyDa() {
       <p>
         Vi gemmer <strong>ikke</strong> GPS-positioner eller ruter. Vi beder
         aldrig om og gemmer aldrig din adgangskode til Garmin eller Strava.
+        Filer, du uploader, læses i din browser: kun et resumé af hver træning
+        sendes til Stramin, aldrig GPS-sporet.
       </p>
 
       <h2>Hvordan vi bruger dine data</h2>
@@ -231,6 +238,8 @@ export function PrivacyDa() {
         </li>
         <li>
           Når du afbryder en forbindelse, slettes alle data fra den tjeneste.
+          Træninger, du har uploadet, bliver, indtil du fjerner dem på
+          upload-siden.
         </li>
         <li>Når du sletter din konto, slettes alle dine data permanent.</li>
         <li>

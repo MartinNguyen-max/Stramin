@@ -94,7 +94,7 @@
       },
       "upload": {
         "title": "Upload den til Stramin",
-        "text": "Upload hele ZIP-filen til Stramin. Kommer snart."
+        "text": "Upload hele ZIP-filen på Stramins upload-side (Indstillinger → Upload træninger)."
       }
     },
     "note": "Du skal kun gøre det én gang. Derefter kommer nye aktiviteter automatisk via Garmin-forbindelsen."
@@ -168,8 +168,8 @@
     "greeting": "Velkommen, {name}",
     "connect": {
       "title": "Forbind dine træningsdata",
-      "text": "Forbind Strava for at se hele din træningshistorik. Garmin-brugere kan også importere deres historik med en engangs-download.",
-      "garminGuide": "Guide til Garmin-historik"
+      "text": "Forbind Garmin, så kommer nye træninger af sig selv. Ældre træninger, fx din Strava-historik, kan uploades fra en dataeksport.",
+      "upload": "Upload træninger"
     },
     "loading": "Henter din træning…",
     "unavailable": "Din træning kunne ikke hentes lige nu. Genindlæs siden for at prøve igen."
@@ -209,7 +209,10 @@
     },
     "connections": {
       "title": "Forbindelser",
-      "comingSoon": "Kommer snart"
+      "garminText": "Nye træninger kommer af sig selv, når dit ur har synkroniseret med Garmin Connect.",
+      "uploadTitle": "Upload",
+      "uploadText": "Ældre træninger fra en Strava- eller Garmin-dataeksport, enkelte filer eller en træning, du skriver ind selv.",
+      "uploadLink": "Upload træninger"
     },
     "account": {
       "title": "Konto",
@@ -278,7 +281,8 @@
       "left": "mangler {amount}",
       "reached": "✓ mål nået",
       "overAverage": "over gns."
-    }
+    },
+    "viewOnGarmin": "Se på Garmin Connect"
   },
   "Events": {
     "title": "Events",
@@ -374,7 +378,9 @@
         "generic": "Noget gik galt. Prøv igen."
       },
       "estimate": "anslået",
-      "estimateHint": "Ikke Stravas egen bedste præstation: Stramin har regnet tiden ud fra aktiviteten (pauser tæller med)."
+      "estimateHint": "Ikke Stravas egen bedste præstation: Stramin har regnet tiden ud fra aktiviteten (pauser tæller med).",
+      "garmin": "Garmin Connect",
+      "upload": "Uploadet"
     },
     "level": {
       "vdot": "VDOT {value}",
@@ -948,5 +954,85 @@
     "skip": "Spring over",
     "done": "Kom i gang",
     "progress": "Trin {step} af {total}"
+  },
+  "Garmin": {
+    "connect": "Forbind Garmin",
+    "connected": "Forbundet",
+    "lastWorkout": "Seneste træning modtaget {time}",
+    "waiting": "Venter på din næste træning",
+    "barLast": "Garmin: seneste træning {time}",
+    "barWaiting": "Garmin er forbundet. Nye træninger kommer, når dit ur har synkroniseret.",
+    "upload": "Upload",
+    "permissionMissing": "Garmin deler ikke dine aktiviteter med Stramin. Forbind igen og tillad aktiviteter, eller slå datadeling til igen i Garmin Connect.",
+    "disconnect": "Afbryd",
+    "confirmDisconnect": "Vil du virkelig afbryde?",
+    "disconnecting": "Afbryder…",
+    "disconnectHint": "Stramin holder op med at modtage træninger fra Garmin og sletter de træninger, Garmin har sendt. Uploadede træninger, rekorder, mål og events bliver.",
+    "errors": {
+      "notConnected": "Garmin er ikke forbundet.",
+      "failed": "Det virkede ikke. Prøv igen senere."
+    },
+    "notice": {
+      "connected": "Garmin er forbundet. Nye træninger dukker op her, når dit ur har synkroniseret med Garmin Connect.",
+      "denied": "Du gav ikke Stramin adgang hos Garmin, så intet blev forbundet.",
+      "failed": "Det lykkedes ikke at forbinde Garmin. Prøv igen.",
+      "taken": "Denne Garmin-konto er allerede forbundet til en anden Stramin-konto.",
+      "permission": "Garmin er forbundet, men må ikke dele dine aktiviteter. Forbind igen og tillad aktiviteter."
+    }
+  },
+  "Upload": {
+    "title": "Upload træninger",
+    "intro": "Tilføj træninger fra før Garmin blev forbundet, eller træninger, der ikke findes andre steder. Den samme træning fra Strava, Garmin og dine filer vises kun én gang.",
+    "files": {
+      "title": "Upload filer",
+      "text": "Stravas eller Garmins dataeksport (hele ZIP-filen) eller enkelte træningsfiler. Filerne læses i din browser: kun et resumé af hver træning (sport, tid, distance, watt) sendes til Stramin, aldrig dine GPS-spor.",
+      "choose": "Vælg filer eller træk dem herind",
+      "types": "ZIP-eksport, .fit, .gpx eller .tcx",
+      "reading": "Læser {name}…",
+      "saving": "Gemmer {done} af {total} træninger…",
+      "done": "{count, plural, one {# træning gemt.} other {# træninger gemt.}}",
+      "duplicates": "{count, plural, one {# af dem fandtes allerede i Stramin og vises kun én gang.} other {# af dem fandtes allerede i Stramin og vises kun én gang.}}",
+      "someFailed": "Kunne ikke læse: {names}",
+      "nothingRead": "Der blev ikke fundet nogen træninger i filerne.",
+      "failed": "Det lykkedes ikke at gemme. Prøv igen.",
+      "more": "Upload flere"
+    },
+    "where": {
+      "title": "Hvor får jeg mine data fra?",
+      "strava": "Strava: strava.com → Indstillinger → Min konto → Download eller slet din konto → Anmod om dit arkiv. Strava mailer en ZIP-fil: upload den her uden at pakke den ud.",
+      "garmin": "Garmin: bestil en dataeksport fra din Garmin-konto og upload ZIP-filen.",
+      "garminGuide": "Guide trin for trin",
+      "single": "En enkelt træning: åbn træningen i Garmin Connect eller Strava og vælg Eksportér original (.fit) eller Eksportér GPX/TCX."
+    },
+    "manual": {
+      "title": "Tilføj én træning",
+      "text": "Skriv en træning ind selv, fx én uden ur.",
+      "sport": "Sport",
+      "name": "Navn (valgfrit)",
+      "date": "Dato",
+      "time": "Starttid",
+      "duration": "Varighed (t:mm:ss)",
+      "distanceKm": "Distance i km (valgfrit)",
+      "distanceMi": "Distance i miles (valgfrit)",
+      "save": "Tilføj træning",
+      "saving": "Tilføjer…",
+      "saved": "Tilføjet. Den er i din kalender nu.",
+      "savedDuplicate": "Tilføjet. Der fandtes allerede en træning, der passer, så den vises kun én gang.",
+      "errors": {
+        "date": "Vælg en dato.",
+        "time": "Vælg en starttid.",
+        "duration": "Skriv varigheden som t:mm:ss, fx 1:05:00.",
+        "distance": "Skriv distancen som et tal, fx 10,5.",
+        "failed": "Det virkede ikke. Prøv igen."
+      }
+    },
+    "remove": {
+      "title": "Fjern uploads",
+      "text": "{count, plural, one {# uploadet træning.} other {# uploadede træninger.}} Fjerner du dem, slettes alt, du har uploadet eller skrevet ind. Strava- og Garmin-træninger bliver.",
+      "button": "Fjern alle uploads",
+      "confirm": "Vil du virkelig fjerne {count, plural, one {# træning} other {# træninger}}?",
+      "done": "{count, plural, one {# træning fjernet.} other {# træninger fjernet.}}",
+      "failed": "Det virkede ikke. Prøv igen."
+    }
   }
 }

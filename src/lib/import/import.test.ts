@@ -1,0 +1,154 @@
+import { describe, expect, it } from "vitest";
+import { parseCsv } from "./csv";
+import { parseGarminExport } from "./garmin-export";
+import { parseStravaDate, parseStravaExport } from "./strava-export";
+import { importedActivitySchema } from "./types";
+import { parseGpx, parseTcx, sportFromText } from "./xml-activity";
+
+const ZONE = "Europe/Copenhagen";
+
+describe("parseCsv", () => {
+  it("reads quoted fields with commas, quotes and line breaks", () => {
+    const rows = parseCsv('a,b,c\r\n1,"x, ""y""\nz",3\n');
+    expect(rows).toEqual([
+      ["a", "b", "c"],
+      ["1", 'x, "y"\nz', "3"],
+    ]);
+  });
+});
+
+describe("Strava export", () => {
+  it("reads Strava's date format as UTC", () => {
+    expect(parseStravaDate("Nov 2, 2026, 6:15:00 AM")?.toISOString()).toBe(
+      "2026-11-02T06:15:00.000Z",
+    );
+    expect(parseStravaDate("Nov 2, 2026, 12:05:00 PM")?.toISOString()).toBe(
+      "2026-11-02T12:05:00.000Z",
+    );
+    expect(parseStravaDate("2026-11-02 06:15:00")?.toISOString()).toBe(
+      "2026-11-02T06:15:00.000Z",
+    );
+  });
+
+  it("reads activities.csv with its two Distance columns", () => {
+    const csv = [
+      "Activity ID,Activity Date,Activity Name,Activity Type,Activity Description,Elapsed Time,Distance,Elapsed Time,Moving Time,Distance,Elevation Gain,Average Watts",
+      '111,"Nov 2, 2026, 6:15:00 AM",Morning Run,Run,"Easy, nice",3100,"10.02",3100,3000,10023.4,45,',
+      '222,"Nov 3, 2026, 5:00:00 PM",Zwift,Virtual Ride,,3600,"30.5",3600,3600,30500,200,215.5',
+      "bad,,,,,,,,,,,",
+    ].join("\n");
+    const { activities, skipped } = parseStravaExport(csv, ZONE);
+    expect(skipped).toBe(1);
+    expect(activities).toHaveLength(2);
+    expect(activities[0]).toMatchObject({
+      source: "strava",
+      sourceId: "111",
+      sport: "run",
+      startLocal: "2026-11-02T07:15:00Z",
+      movingSeconds: 3000,
+      elapsedSeconds: 3100,
+      distanceM: 10023.4,
+      elevationM: 45,
+      avgWatts: null,
+    });
+    expect(activities[1]).toMatchObject({
+      sport: "bike",
+      indoor: true,
+      avgWatts: 215.5,
+    });
+    for (const activity of activities) {
+      expect(importedActivitySchema.safeParse(activity).success).toBe(true);
+    }
+  });
+
+  it("refuses a file that isn't activities.csv", () => {
+    expect(() => parseStravaExport("a,b\n1,2", ZONE)).toThrow();
+  });
+});
+
+describe("Garmin export", () => {
+  it("reads summarizedActivities.json (ms and cm) and skips multisport parents", () => {
+    const start = Date.parse("2026-11-02T06:15:00Z");
+    const json = [
+      {
+        summarizedActivitiesExport: [
+          {
+            activityId: 999,
+            name: "Copenhagen Running",
+            activityType: "running",
+            startTimeGmt: start,
+            startTimeLocal: start + 3_600_000,
+            duration: 3_050_000,
+            elapsedDuration: 3_100_000,
+            movingDuration: 3_000_000,
+            distance: 1_002_340,
+            elevationGain: 4500,
+          },
+          {
+            activityId: 1000,
+            activityType: "multi_sport",
+            startTimeGmt: start,
+            parent: true,
+          },
+        ],
+      },
+    ];
+    const { activities } = parseGarminExport(json, ZONE);
+    expect(activities).toHaveLength(1);
+    expect(activities[0]).toMatchObject({
+      source: "garmin",
+      sourceId: "999",
+      sport: "run",
+      startLocal: "2026-11-02T07:15:00Z",
+      movingSeconds: 3000,
+      elapsedSeconds: 3100,
+      distanceM: 10023.4,
+      elevationM: 45,
+    });
+  });
+});
+
+describe("GPX and TCX", () => {
+  it("names sports from free text", () => {
+    expect(sportFromText("running")).toBe("run");
+    expect(sportFromText("Biking")).toBe("bike");
+    expect(sportFromText("open water swimming")).toBe("swim");
+    expect(sportFromText("yoga")).toBe("other");
+  });
+
+  it("works out distance and time from a GPX track", () => {
+    const gpx = `<?xml version="1.0"?>
+      <gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Lunch Run</name><type>running</type><trkseg>
+        <trkpt lat="55.6761" lon="12.5683"><time>2026-11-02T11:00:00Z</time></trkpt>
+        <trkpt lat="55.6770" lon="12.5683"><time>2026-11-02T11:00:30Z</time></trkpt>
+        <trkpt lat="55.6779" lon="12.5683"><time>2026-11-02T11:01:00Z</time></trkpt>
+      </trkseg></trk></gpx>`;
+    const [activity] = parseGpx(gpx, ZONE);
+    expect(activity).toMatchObject({
+      name: "Lunch Run",
+      sport: "run",
+      elapsedSeconds: 60,
+      movingSeconds: 60,
+      startLocal: "2026-11-02T12:00:00Z",
+    });
+    expect(activity.distanceM).toBeGreaterThan(190);
+    expect(activity.distanceM).toBeLessThan(210);
+  });
+
+  it("reads laps from a TCX file", () => {
+    const tcx = `<?xml version="1.0"?>
+      <TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
+        <Activities><Activity Sport="Biking"><Id>2026-11-02T16:00:00Z</Id>
+          <Lap StartTime="2026-11-02T16:00:00Z"><TotalTimeSeconds>1800</TotalTimeSeconds><DistanceMeters>15000</DistanceMeters></Lap>
+          <Lap StartTime="2026-11-02T16:30:00Z"><TotalTimeSeconds>1800</TotalTimeSeconds><DistanceMeters>16000</DistanceMeters></Lap>
+        </Activity></Activities>
+      </TrainingCenterDatabase>`;
+    const [activity] = parseTcx(tcx, ZONE);
+    expect(activity).toMatchObject({
+      sport: "bike",
+      movingSeconds: 3600,
+      distanceM: 31000,
+      startTime: "2026-11-02T16:00:00.000Z",
+    });
+  });
+});

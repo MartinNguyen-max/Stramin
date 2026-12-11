@@ -12,6 +12,7 @@ const PROTECTED_PATHS = [
   "/training",
   "/profile",
   "/settings",
+  "/upload",
 ];
 /**
  * Pages only for logged-out visitors. Logged-in users are sent to /home.

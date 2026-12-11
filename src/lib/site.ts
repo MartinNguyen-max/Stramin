@@ -14,6 +14,7 @@ export const PRIVATE_PATHS = [
   "/goals",
   "/profile",
   "/settings",
+  "/upload",
   "/login",
   "/signup",
   "/forgot-password",
