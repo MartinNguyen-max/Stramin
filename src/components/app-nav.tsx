@@ -6,6 +6,7 @@ import {
   Settings,
   Sparkles,
   Target,
+  Upload,
   User,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -24,12 +25,22 @@ const SECTIONS: {
   { href: "/profile", key: "profile", icon: User },
 ];
 
+/** Icon buttons at the right of the header, on every screen size: upload and settings. */
+const ICON_LINKS: {
+  href: string;
+  key: "upload" | "settings";
+  icon: LucideIcon;
+}[] = [
+  { href: "/upload", key: "upload", icon: Upload },
+  { href: "/settings", key: "settings", icon: Settings },
+];
+
 function useIsActive() {
   const pathname = usePathname();
   return (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Desktop: the sections as links in the header, plus the settings gear. */
+/** Desktop: the sections as links in the header. Every size: the upload and settings icons. */
 export function HeaderNav() {
   const t = useTranslations("App.nav");
   const isActive = useIsActive();
@@ -53,20 +64,25 @@ export function HeaderNav() {
           </li>
         ))}
       </ul>
-      <Link
-        href="/settings"
-        aria-label={t("settings")}
-        title={t("settings")}
-        aria-current={isActive("/settings") ? "page" : undefined}
-        className={cn(
-          "ml-1 rounded-lg p-2 transition-colors",
-          isActive("/settings")
-            ? "bg-muted text-foreground"
-            : "text-muted-foreground hover:text-foreground",
-        )}
-      >
-        <Settings className="size-5" />
-      </Link>
+      <div className="ml-1 flex items-center">
+        {ICON_LINKS.map(({ href, key, icon: Icon }) => (
+          <Link
+            key={key}
+            href={href}
+            aria-label={t(key)}
+            title={t(key)}
+            aria-current={isActive(href) ? "page" : undefined}
+            className={cn(
+              "rounded-lg p-2 transition-colors",
+              isActive(href)
+                ? "bg-muted text-foreground"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <Icon className="size-5" />
+          </Link>
+        ))}
+      </div>
     </nav>
   );
 }

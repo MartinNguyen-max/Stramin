@@ -8,8 +8,8 @@
 
 *Decided 2026-11-10.*
 
-- The main sections are **Home, Goals, Training, Profile**. **Settings** sits behind a gear icon in the header.
-- **Phone:** a fixed **bottom tab bar** with the four sections (icon + label), like most installed apps: 64 px tall, above the iPhone home bar. The header only has the logo and the gear.
+- The main sections are **Home, Goals, Training, Profile**. **Upload** (upload icon) and **Settings** (gear icon) sit as icons at the right of the header, on every screen size.
+- **Phone:** a fixed **bottom tab bar** with the four sections (icon + label), like most installed apps: 64 px tall, above the iPhone home bar. The header only has the logo and the upload and gear icons.
 - **Desktop (≥ 768 px):** the four sections are text links in the header. There is no bottom bar.
 - **Log out** lives in Settings → Account.
 
@@ -19,7 +19,7 @@
 Landing ── Log in / Sign up ── Connect Garmin / Strava or Upload ── Home
    │                                              │
  Demo (example data)      ┌───────────┬───────────┼───────────┐
-                        Goals      Training     Profile    Settings ⚙
+                        Goals      Training     Profile    Upload ⤒  Settings ⚙
                                                 (best      (preferences,
                                                  efforts)   connections,
                                                             account)
