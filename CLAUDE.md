@@ -17,7 +17,7 @@ Guidance for Claude (and any contributor) working on Stramin.
 **Work mode** (the owner says "start working on …"):
 
 - Claude works on its own without asking: code, docs, checks, `pnpm add`, `pnpm db:generate`.
-- All work goes on **one branch**. At the end Claude commits it in a few logical commits and pushes the branch.
+- Work goes **directly on `main`** (no feature branch). At the end Claude commits it in a few logical commits and pushes.
 - When a choice comes up, Claude **makes the decision itself**, writes it down in the docs and in **`docs/REVIEW.md`** (what was decided, why, and the alternatives), and keeps going. The owner reviews the list when back, and anything can be discussed and changed.
 - Claude only stops for things only the owner can do (accounts, keys, passwords), or when the owner stops it.
 - At the end: a short report covering what was done, which choices were made, and what's next.
@@ -69,5 +69,5 @@ Guidance for Claude (and any contributor) working on Stramin.
 
 - Commits are authored as **Martin Nguyen**, never a uni or work account. Check `git config user.email` before committing.
 - Conventional Commits, kept short (e.g. `docs: add plan`).
-- One branch + pull request per task. `main` is always deployable.
-- **Claude may run `git add`, `git commit` and `git push`** (the owner allowed it). Check first that the branch isn't already merged. Never add Claude attribution lines.
+- Work directly on `main`, no feature branches or pull requests (owner's choice). Run `pnpm check` and `pnpm build` before pushing, since every push to `main` deploys.
+- **Claude may run `git add`, `git commit` and `git push`** (the owner allowed it). Never add Claude attribution lines.
