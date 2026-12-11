@@ -9,6 +9,7 @@ import { today } from "@/lib/dates";
 import { formatTimeDigits } from "@/lib/format";
 import type { Units } from "@/lib/preferences";
 import { addManualActivity, type ManualState } from "../actions";
+import { UploadSuccess } from "./upload-success";
 
 const idle: ManualState = { status: "idle" };
 
@@ -100,17 +101,21 @@ export function ManualWorkout({
         <Button type="submit" disabled={pending}>
           {pending ? t("saving") : t("save")}
         </Button>
-        {state.status === "saved" && (
-          <output className="text-sm text-muted-foreground">
-            {state.duplicate ? t("savedDuplicate") : t("saved")}
-          </output>
-        )}
         {state.status === "error" && (
           <p role="alert" className="text-sm text-destructive">
             {t(`errors.${state.error}`)}
           </p>
         )}
       </div>
+      {state.status === "saved" && (
+        <div className="sm:col-span-2">
+          <UploadSuccess key={state.id} title={t("saved")} month={state.month}>
+            {state.duplicate && (
+              <p className="text-muted-foreground">{t("savedDuplicate")}</p>
+            )}
+          </UploadSuccess>
+        </div>
+      )}
     </form>
   );
 }

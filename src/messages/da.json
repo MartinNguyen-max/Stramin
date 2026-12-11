@@ -991,7 +991,7 @@
       "types": "ZIP-eksport, .fit, .gpx eller .tcx",
       "reading": "Læser {name}…",
       "saving": "Gemmer {done} af {total} træninger…",
-      "done": "{count, plural, one {# træning gemt.} other {# træninger gemt.}}",
+      "done": "{count, plural, one {# træning uploadet.} other {# træninger uploadet.}}",
       "duplicates": "{count, plural, one {# af dem fandtes allerede i Stramin og vises kun én gang.} other {# af dem fandtes allerede i Stramin og vises kun én gang.}}",
       "someFailed": "Kunne ikke læse: {names}",
       "nothingRead": "Der blev ikke fundet nogen træninger i filerne.",
@@ -1005,6 +1005,10 @@
       "garminGuide": "Guide trin for trin",
       "single": "En enkelt træning: åbn træningen i Garmin Connect eller Strava og vælg Eksportér original (.fit) eller Eksportér GPX/TCX."
     },
+    "success": {
+      "open": "Vis i kalenderen",
+      "redirect": "Kalenderen åbner om {seconds} sek.…"
+    },
     "manual": {
       "title": "Tilføj én træning",
       "text": "Skriv en træning ind selv, fx én uden ur.",
@@ -1017,8 +1021,8 @@
       "distanceMi": "Distance i miles (valgfrit)",
       "save": "Tilføj træning",
       "saving": "Tilføjer…",
-      "saved": "Tilføjet. Den er i din kalender nu.",
-      "savedDuplicate": "Tilføjet. Der fandtes allerede en træning, der passer, så den vises kun én gang.",
+      "saved": "Træningen er uploadet.",
+      "savedDuplicate": "Der fandtes allerede en træning, der passer, så den vises kun én gang.",
       "errors": {
         "date": "Vælg en dato.",
         "time": "Vælg en starttid.",

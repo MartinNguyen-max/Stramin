@@ -991,7 +991,7 @@
       "types": "ZIP export, .fit, .gpx or .tcx",
       "reading": "Reading {name}…",
       "saving": "Saving {done} of {total} workouts…",
-      "done": "{count, plural, one {# workout saved.} other {# workouts saved.}}",
+      "done": "{count, plural, one {# workout uploaded.} other {# workouts uploaded.}}",
       "duplicates": "{count, plural, one {# of them was already in Stramin and is shown once.} other {# of them were already in Stramin and are shown once.}}",
       "someFailed": "Couldn't read: {names}",
       "nothingRead": "No workouts were found in these files.",
@@ -1005,6 +1005,10 @@
       "garminGuide": "Step-by-step guide",
       "single": "A single workout: in Garmin Connect or Strava, open the workout and choose Export original (.fit) or Export GPX/TCX."
     },
+    "success": {
+      "open": "Show in calendar",
+      "redirect": "Opening the calendar in {seconds} s…"
+    },
     "manual": {
       "title": "Add one workout",
       "text": "Type in a workout by hand, for example one without a watch.",
@@ -1017,8 +1021,8 @@
       "distanceMi": "Distance in miles (optional)",
       "save": "Add workout",
       "saving": "Adding…",
-      "saved": "Added. It's in your calendar now.",
-      "savedDuplicate": "Added. A matching workout was already there, so it's shown once.",
+      "saved": "Workout uploaded.",
+      "savedDuplicate": "A matching workout was already there, so it is shown once.",
       "errors": {
         "date": "Choose a date.",
         "time": "Choose a start time.",

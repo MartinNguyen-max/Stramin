@@ -9,6 +9,7 @@ import { IMPORT_BATCH } from "@/lib/import/types";
 import { cn } from "@/lib/utils";
 import { finishImport, importActivities } from "../actions";
 import { readFiles } from "../read-files";
+import { UploadSuccess } from "./upload-success";
 
 type State =
   | { step: "idle" }
@@ -19,6 +20,8 @@ type State =
       saved: number;
       duplicates: number;
       failed: string[];
+      /** Month of the newest workout, "YYYY-MM": the calendar opens there. */
+      month: string;
     }
   | { step: "error"; failed: string[] };
 
@@ -61,7 +64,18 @@ export function UploadFiles({ timeZone }: { timeZone: string }) {
       setState({ step: "saving", done: saved, total: activities.length });
     }
     await finishImport();
-    setState({ step: "done", saved, duplicates, failed });
+    const newest = activities.reduce(
+      (latest, activity) =>
+        activity.startLocal > latest ? activity.startLocal : latest,
+      activities[0].startLocal,
+    );
+    setState({
+      step: "done",
+      saved,
+      duplicates,
+      failed,
+      month: newest.slice(0, 7),
+    });
   }
 
   return (
@@ -110,8 +124,11 @@ export function UploadFiles({ timeZone }: { timeZone: string }) {
         />
       )}
       {state.step === "done" && (
-        <output className="flex flex-col gap-1 text-sm">
-          <p className="font-medium">{t("done", { count: state.saved })}</p>
+        <UploadSuccess
+          title={t("done", { count: state.saved })}
+          month={state.month}
+          autoRedirect={state.failed.length === 0}
+        >
           {state.duplicates > 0 && (
             <p className="text-muted-foreground">
               {t("duplicates", { count: state.duplicates })}
@@ -122,7 +139,7 @@ export function UploadFiles({ timeZone }: { timeZone: string }) {
               {t("someFailed", { names: state.failed.slice(0, 5).join(", ") })}
             </p>
           )}
-        </output>
+        </UploadSuccess>
       )}
       {state.step === "error" && (
         <div
@@ -137,7 +154,8 @@ export function UploadFiles({ timeZone }: { timeZone: string }) {
           )}
         </div>
       )}
-      {(state.step === "done" || state.step === "error") && (
+      {(state.step === "error" ||
+        (state.step === "done" && state.failed.length > 0)) && (
         <Button
           type="button"
           variant="outline"

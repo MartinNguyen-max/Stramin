@@ -47,7 +47,14 @@ export async function finishImport(): Promise<void> {
 
 export type ManualState =
   | { status: "idle" }
-  | { status: "saved"; duplicate: boolean }
+  | {
+      status: "saved";
+      duplicate: boolean;
+      /** Month of the workout, "YYYY-MM": the calendar opens there. */
+      month: string;
+      /** New for every save, so the success message starts over. */
+      id: string;
+    }
   | {
       status: "error";
       error: "date" | "time" | "duration" | "distance" | "failed";
@@ -121,7 +128,12 @@ export async function addManualActivity(
       },
     ]);
     refresh();
-    return { status: "saved", duplicate: duplicates > 0 };
+    return {
+      status: "saved",
+      duplicate: duplicates > 0,
+      month: input.date.slice(0, 7),
+      id: randomUUID(),
+    };
   } catch (error) {
     console.error("[uploads] manual workout failed", error);
     return { status: "error", error: "failed" };

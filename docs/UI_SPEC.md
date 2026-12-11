@@ -177,12 +177,13 @@ Your running level: VDOT 50.6
 
 ## 8. Upload (`/upload`, 2026-12-11)
 
-Reached from Settings → Connections, the "Connect" card on Home and the Garmin bar above the calendar.
+Reached from the upload icon in the header (next to the gear), Settings → Connections, the "Connect" card on Home and the Garmin bar above the calendar.
 
 | Section | Content | Req |
 |---|---|---|
-| **Upload files** | A drop zone ("Choose files or drop them here"): Strava's or Garmin's export ZIP, or .fit/.gpx/.tcx files (also .gz). The browser reads them and shows "Reading …", then "Saving 400 of 1,200 …", then "1,200 workouts saved. 80 of them were already in Stramin and are shown once." Files it couldn't read are listed. "Where do I get my data?" folds open with Strava's and Garmin's export steps. | CON-10 |
+| **Upload files** | A drop zone ("Choose files or drop them here"): Strava's or Garmin's export ZIP, or .fit/.gpx/.tcx files (also .gz). The browser reads them and shows "Reading …", then "Saving 400 of 1,200 …", then a green box with a check mark: "1,200 workouts uploaded. 80 of them were already in Stramin and are shown once." Files it couldn't read are listed. "Where do I get my data?" folds open with Strava's and Garmin's export steps. | CON-10 |
 | **Add one workout** | Sport, name (optional), date, start time, duration (h:mm:ss, formats itself), distance in km or miles (optional). | CON-11 |
+| **After an upload** | The green box shows "Show in calendar" and "Opening the calendar in 3 s…"; after 3 seconds Home opens on the month of the (newest) workout, so the user sees it is there (owner feedback 2026-12-11). If some files could not be read, it waits for the button instead, so the list can be read. | CON-10, CON-11 |
 | **Remove uploads** | Only when there are uploads: the count and "Remove all uploads" (asks once more). Strava and Garmin workouts stay. | CON-10 |
 
 **Home:** with Garmin connected, a line above the calendar: "Garmin: last workout 2 hours ago" and an **Upload** button. Without any connection or upload, the "Connect" card offers Connect Garmin, Connect with Strava and Upload workouts. A workout opens on Strava or on Garmin Connect, depending on where it came from (Garmin attribution, NFR-5b); uploaded files have no link.
