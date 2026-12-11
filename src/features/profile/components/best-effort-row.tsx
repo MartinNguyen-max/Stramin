@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
-import { stravaActivityUrl } from "@/features/activities/strava-url";
+import { activityLink } from "@/features/activities/activity-url";
 import { localToday } from "@/features/events/countdown";
 import type { EffortSport } from "@/lib/analytics/best-efforts";
 import { toDisplayDate } from "@/lib/dates";
@@ -78,6 +78,8 @@ export function BestEffortRow({
   const pace = effort
     ? formatSportPace(sport, distance, effort.seconds, units)
     : null;
+  // Where the workout behind the value can be opened: Strava or Garmin Connect (null for files).
+  const link = effort?.activityId ? activityLink(effort.activityId) : null;
 
   return (
     <li className="flex flex-col gap-1 py-2.5">
@@ -119,16 +121,23 @@ export function BestEffortRow({
               })}
             </span>
           )}
-          {effort.source === "strava" && effort.activityId ? (
+          {effort.source === "strava" && link ? (
             <a
-              href={stravaActivityUrl(effort.activityId)}
+              href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#FC4C02] hover:underline"
+              className={cn(
+                "inline-flex items-center gap-1 font-medium hover:underline",
+                link.site === "garmin" ? "text-foreground" : "text-[#FC4C02]",
+              )}
             >
-              {t("strava")}
+              {link.site === "garmin" ? t("garmin") : t("strava")}
               <ExternalLink className="size-3" />
             </a>
+          ) : effort.source === "strava" ? (
+            <span className="rounded-full bg-muted px-1.5 py-0.5 font-medium text-foreground">
+              {t("upload")}
+            </span>
           ) : (
             <span className="rounded-full bg-muted px-1.5 py-0.5 font-medium text-foreground">
               {t("manual")}

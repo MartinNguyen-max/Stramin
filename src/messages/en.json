@@ -94,7 +94,7 @@
       },
       "upload": {
         "title": "Upload it to Stramin",
-        "text": "Upload the whole ZIP file to Stramin. Coming soon."
+        "text": "Upload the whole ZIP file on Stramin's Upload page (Settings → Upload workouts)."
       }
     },
     "note": "You only need to do this once. After that, new activities arrive automatically through the Garmin connection."
@@ -168,8 +168,8 @@
     "greeting": "Welcome, {name}",
     "connect": {
       "title": "Connect your training data",
-      "text": "Connect Strava to see your full training history. Garmin users can also import their history with a one-time download.",
-      "garminGuide": "Garmin history guide"
+      "text": "Connect Garmin, and new workouts arrive by themselves. Older workouts, for example your Strava history, can be uploaded from a data export.",
+      "upload": "Upload workouts"
     },
     "loading": "Fetching your training…",
     "unavailable": "Your training couldn't be loaded right now. Reload the page to try again."
@@ -209,7 +209,10 @@
     },
     "connections": {
       "title": "Connections",
-      "comingSoon": "Coming soon"
+      "garminText": "New workouts arrive by themselves after your watch syncs with Garmin Connect.",
+      "uploadTitle": "Upload",
+      "uploadText": "Older workouts from a Strava or Garmin data export, single files, or a workout typed in by hand.",
+      "uploadLink": "Upload workouts"
     },
     "account": {
       "title": "Account",
@@ -278,7 +281,8 @@
       "left": "{amount} left",
       "reached": "✓ goal reached",
       "overAverage": "over avg."
-    }
+    },
+    "viewOnGarmin": "View on Garmin Connect"
   },
   "Events": {
     "title": "Events",
@@ -374,7 +378,9 @@
         "generic": "Something went wrong. Please try again."
       },
       "estimate": "estimated",
-      "estimateHint": "Not Strava's own best effort: Stramin worked out the time from the activity (pauses count)."
+      "estimateHint": "Not Strava's own best effort: Stramin worked out the time from the activity (pauses count).",
+      "garmin": "Garmin Connect",
+      "upload": "Uploaded"
     },
     "level": {
       "vdot": "VDOT {value}",
@@ -948,5 +954,85 @@
     "skip": "Skip",
     "done": "Get started",
     "progress": "Step {step} of {total}"
+  },
+  "Garmin": {
+    "connect": "Connect Garmin",
+    "connected": "Connected",
+    "lastWorkout": "Last workout received {time}",
+    "waiting": "Waiting for your next workout",
+    "barLast": "Garmin: last workout {time}",
+    "barWaiting": "Garmin connected. New workouts appear after your watch syncs.",
+    "upload": "Upload",
+    "permissionMissing": "Garmin isn't sharing your activities with Stramin. Connect again and allow activities, or turn data sharing back on in Garmin Connect.",
+    "disconnect": "Disconnect",
+    "confirmDisconnect": "Really disconnect?",
+    "disconnecting": "Disconnecting…",
+    "disconnectHint": "Stramin stops receiving workouts from Garmin and deletes the workouts Garmin sent. Uploaded workouts, best efforts, goals and events stay.",
+    "errors": {
+      "notConnected": "Garmin isn't connected.",
+      "failed": "That didn't work. Please try again later."
+    },
+    "notice": {
+      "connected": "Garmin is connected. New workouts appear here after your watch syncs with Garmin Connect.",
+      "denied": "You didn't give Stramin access on Garmin, so nothing was connected.",
+      "failed": "Connecting Garmin didn't work. Please try again.",
+      "taken": "This Garmin account is already connected to another Stramin account.",
+      "permission": "Garmin is connected, but isn't allowed to share your activities. Connect again and allow activities."
+    }
+  },
+  "Upload": {
+    "title": "Upload workouts",
+    "intro": "Add workouts from before Garmin was connected, or workouts that aren't anywhere else. The same workout from Strava, Garmin and your files is shown only once.",
+    "files": {
+      "title": "Upload files",
+      "text": "Strava's or Garmin's data export (the whole ZIP), or single workout files. The files are read in your browser: only the summary of each workout (sport, time, distance, power) is sent to Stramin, never your GPS tracks.",
+      "choose": "Choose files or drop them here",
+      "types": "ZIP export, .fit, .gpx or .tcx",
+      "reading": "Reading {name}…",
+      "saving": "Saving {done} of {total} workouts…",
+      "done": "{count, plural, one {# workout saved.} other {# workouts saved.}}",
+      "duplicates": "{count, plural, one {# of them was already in Stramin and is shown once.} other {# of them were already in Stramin and are shown once.}}",
+      "someFailed": "Couldn't read: {names}",
+      "nothingRead": "No workouts were found in these files.",
+      "failed": "Saving didn't work. Please try again.",
+      "more": "Upload more"
+    },
+    "where": {
+      "title": "Where do I get my data?",
+      "strava": "Strava: strava.com → Settings → My Account → Download or delete your account → Request your archive. Strava emails a ZIP: upload it here without unzipping.",
+      "garmin": "Garmin: request a data export from your Garmin account and upload the ZIP.",
+      "garminGuide": "Step-by-step guide",
+      "single": "A single workout: in Garmin Connect or Strava, open the workout and choose Export original (.fit) or Export GPX/TCX."
+    },
+    "manual": {
+      "title": "Add one workout",
+      "text": "Type in a workout by hand, for example one without a watch.",
+      "sport": "Sport",
+      "name": "Name (optional)",
+      "date": "Date",
+      "time": "Start time",
+      "duration": "Duration (h:mm:ss)",
+      "distanceKm": "Distance in km (optional)",
+      "distanceMi": "Distance in miles (optional)",
+      "save": "Add workout",
+      "saving": "Adding…",
+      "saved": "Added. It's in your calendar now.",
+      "savedDuplicate": "Added. A matching workout was already there, so it's shown once.",
+      "errors": {
+        "date": "Choose a date.",
+        "time": "Choose a start time.",
+        "duration": "Type the duration as h:mm:ss, e.g. 1:05:00.",
+        "distance": "Type the distance as a number, e.g. 10.5.",
+        "failed": "That didn't work. Please try again."
+      }
+    },
+    "remove": {
+      "title": "Remove uploads",
+      "text": "{count, plural, one {# uploaded workout.} other {# uploaded workouts.}} Removing them deletes everything you uploaded or typed in. Strava and Garmin workouts stay.",
+      "button": "Remove all uploads",
+      "confirm": "Really remove {count, plural, one {# workout} other {# workouts}}?",
+      "done": "{count, plural, one {# workout removed.} other {# workouts removed.}}",
+      "failed": "That didn't work. Please try again."
+    }
   }
 }

@@ -17,11 +17,14 @@ import { authenticatedRole, authUid, authUsers } from "drizzle-orm/supabase";
 // Relative import: drizzle-kit loads this file outside Next and may not resolve the "@/" alias.
 import { SPORTS } from "../../analytics/sports";
 
-export const PROVIDERS = ["strava", "garmin"] as const;
+/** Where an activity came from: Strava's API, Garmin's API, or an upload (files or typed in, ADR 0014). */
+export const PROVIDERS = ["strava", "garmin", "upload"] as const;
+/** Providers with a connection (OAuth). */
+export const CONNECTION_PROVIDERS = ["strava", "garmin"] as const;
 export const IMPORT_STATES = ["pending", "running", "done", "failed"] as const;
 
 /**
- * A user's link to Strava (later Garmin), CON-1, CON-6. Tokens are encrypted (PRIV-4).
+ * A user's link to Strava or Garmin, CON-1, CON-6, CON-7. Tokens are encrypted (PRIV-4).
  * RLS is on with NO policies and NO grants for users: only the server reads it, always by user id.
  */
 export const connections = pgTable(
@@ -31,7 +34,8 @@ export const connections = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => authUsers.id, { onDelete: "cascade" }),
-    provider: text("provider", { enum: PROVIDERS }).notNull(),
+    provider: text("provider", { enum: CONNECTION_PROVIDERS }).notNull(),
+    /** Strava's athlete id, or Garmin's user id. */
     providerAthleteId: text("provider_athlete_id").notNull(),
     /** For "Connected as …" in Settings. */
     athleteName: text("athlete_name"),
@@ -63,8 +67,9 @@ export const connections = pgTable(
 ).enableRLS();
 
 /**
- * Activity summaries (SPT-1..3), synced from Strava (CON-3, CON-4) and kept fresh within 7 days (CON-8).
- * Users can only read their own rows; only the server writes.
+ * Activity summaries (SPT-1..3): synced from Strava (CON-3, CON-4, kept fresh within 7 days, CON-8), pushed by
+ * Garmin (CON-7) or uploaded (CON-10, CON-11). The same workout from several sources is stored once per source
+ * and shown once (CON-9, ADR 0014). Users can only read their own rows; only the server writes.
  */
 export const activities = pgTable(
   "activities",
@@ -74,6 +79,7 @@ export const activities = pgTable(
       .notNull()
       .references(() => authUsers.id, { onDelete: "cascade" }),
     provider: text("provider", { enum: PROVIDERS }).notNull(),
+    /** Strava's or Garmin's activity id; for uploads "<source>:<id>", e.g. "strava:123" or "manual:<uuid>". */
     providerActivityId: text("provider_activity_id").notNull(),
     name: text("name").notNull(),
     sport: text("sport", { enum: SPORTS }).notNull(),
@@ -107,7 +113,9 @@ export const activities = pgTable(
       .defaultNow(),
   },
   (table) => [
-    uniqueIndex("activities_provider_activity_idx").on(
+    // Per user: an upload can never touch another user's row (ADR 0014).
+    uniqueIndex("activities_user_provider_activity_idx").on(
+      table.userId,
       table.provider,
       table.providerActivityId,
     ),

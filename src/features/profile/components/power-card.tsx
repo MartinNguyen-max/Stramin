@@ -1,8 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { activityLink } from "@/features/activities/activity-url";
 import { SPORT_BG } from "@/features/activities/sport-style";
-import { stravaActivityUrl } from "@/features/activities/strava-url";
-import { DEMO_ID_PREFIX } from "@/features/demo/demo-activities";
 import { FTP_SHARE, type PowerBest } from "@/lib/analytics/power";
 import { toDisplayDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -50,17 +49,7 @@ export function PowerCard({ power }: { power: PowerBest[] }) {
                   month: "short",
                   year: "numeric",
                 })}
-                {!entry.activityId.startsWith(DEMO_ID_PREFIX) && (
-                  <a
-                    href={stravaActivityUrl(entry.activityId)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t("viewRide")}
-                    className="text-[#FC4C02]"
-                  >
-                    <ExternalLink className="size-3" />
-                  </a>
-                )}
+                <RideLink id={entry.activityId} label={t("viewRide")} />
               </span>
             </li>
           ))}
@@ -69,5 +58,22 @@ export function PowerCard({ power }: { power: PowerBest[] }) {
         <p className="text-sm text-muted-foreground">{t("none")}</p>
       )}
     </section>
+  );
+}
+
+/** The ride on Strava or Garmin Connect; nothing for files and demo rides. */
+function RideLink({ id, label }: { id: string; label: string }) {
+  const link = activityLink(id);
+  if (!link) return null;
+  return (
+    <a
+      href={link.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${label} (${link.site === "garmin" ? "Garmin Connect" : "Strava"})`}
+      className={link.site === "garmin" ? "text-foreground" : "text-[#FC4C02]"}
+    >
+      <ExternalLink className="size-3" />
+    </a>
   );
 }

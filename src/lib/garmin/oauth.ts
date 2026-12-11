@@ -1,13 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
 
 /**
- * Garmin OAuth2 with PKCE. All token calls happen on the server (the client secret never reaches the browser).
- * SPIKE: minimal helpers for the Garmin connection test. Hardened in the real Garmin integration.
+ * Garmin OAuth2 with PKCE and the few Garmin API calls Stramin makes (CON-7, ADR 0014). Server only: the client
+ * secret never reaches the browser. Activities are pushed to our webhook; we never poll for them.
  */
 
 const AUTHORIZE_URL = "https://connect.garmin.com/oauth2Confirm";
 const TOKEN_URL = "https://diauth.garmin.com/di-oauth2-service/oauth/token";
 const API_BASE = "https://apis.garmin.com/partner-gateway/rest";
+const WELLNESS_BASE = "https://apis.garmin.com/wellness-api/rest";
 
 export const PKCE_COOKIE = "garmin_pkce";
 
@@ -61,29 +62,46 @@ export type GarminTokens = {
   refresh_token_expires_in: number;
 };
 
-export async function exchangeCode(
+async function tokenRequest(
+  params: Record<string, string>,
+): Promise<GarminTokens> {
+  const response = await fetch(TOKEN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(params),
+  });
+  if (!response.ok) {
+    throw new Error(
+      `Garmin token request failed: ${response.status} ${(await response.text()).slice(0, 200)}`,
+    );
+  }
+  return response.json();
+}
+
+export function exchangeCode(
   code: string,
   verifier: string,
 ): Promise<GarminTokens> {
   const { clientId, clientSecret, redirectUri } = garminConfig();
-  const response = await fetch(TOKEN_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "authorization_code",
-      client_id: clientId,
-      client_secret: clientSecret,
-      code,
-      code_verifier: verifier,
-      redirect_uri: redirectUri,
-    }),
+  return tokenRequest({
+    grant_type: "authorization_code",
+    client_id: clientId,
+    client_secret: clientSecret,
+    code,
+    code_verifier: verifier,
+    redirect_uri: redirectUri,
   });
-  if (!response.ok) {
-    throw new Error(
-      `Garmin token exchange failed: ${response.status} ${await response.text()}`,
-    );
-  }
-  return response.json();
+}
+
+/** A new access token. Garmin also returns a new refresh token every time: store it. */
+export function refreshTokens(refreshToken: string): Promise<GarminTokens> {
+  const { clientId, clientSecret } = garminConfig();
+  return tokenRequest({
+    grant_type: "refresh_token",
+    client_id: clientId,
+    client_secret: clientSecret,
+    refresh_token: refreshToken,
+  });
 }
 
 async function garminGet<T>(path: string, accessToken: string): Promise<T> {
@@ -102,4 +120,35 @@ export function fetchUserId(accessToken: string) {
 
 export function fetchPermissions(accessToken: string) {
   return garminGet<{ permissions: string[] }>("/user/permissions", accessToken);
+}
+
+/** Ends the registration at Garmin. Required when the user disconnects or deletes their account. */
+export async function deleteRegistration(accessToken: string): Promise<void> {
+  const response = await fetch(`${API_BASE}/user/registration`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!response.ok && response.status !== 404) {
+    throw new Error(`Garmin DELETE registration failed: ${response.status}`);
+  }
+}
+
+/**
+ * Asks Garmin to send the activities recorded between two times again, as pushes to our webhook.
+ * Not every access level allows it: the status is returned and the caller decides (202 = accepted).
+ */
+export async function requestActivityBackfill(
+  accessToken: string,
+  from: Date,
+  to: Date,
+): Promise<number> {
+  const url = new URL(`${WELLNESS_BASE}/backfill/activities`);
+  url.search = new URLSearchParams({
+    summaryStartTimeInSeconds: String(Math.floor(from.getTime() / 1000)),
+    summaryEndTimeInSeconds: String(Math.floor(to.getTime() / 1000)),
+  }).toString();
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  return response.status;
 }

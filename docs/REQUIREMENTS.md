@@ -28,10 +28,11 @@ Each requirement has an ID (e.g. `ACC-1`), so the plan, code and tests can refer
 | CON-4 | New, edited and deleted Strava activities are synced automatically. | Must |
 | CON-5 | A user can trigger a manual **Refresh**. "Synced 5 minutes ago" counts on by itself, and the page reloads its data every 5 minutes and when the tab is opened again (owner feedback S1). | Must |
 | CON-6 | The data model supports more than one provider per user, so Garmin can be added without a redesign. | Must |
-| CON-7 | A user can connect Garmin. | Must |
+| CON-7 | A user can connect Garmin. New and edited Garmin activities arrive by themselves (Garmin pushes them); right after connecting, Stramin asks Garmin for the last month where Garmin allows it. Disconnecting ends the registration at Garmin and deletes the Garmin data ([ADR 0014](decisions/0014-garmin-sync-and-uploads.md)). | Must |
 | CON-8 | Strava data is never kept for more than 7 days without being re-fetched ([ADR 0009](decisions/0009-strava-rolling-cache.md)). | Must |
-| CON-10 | **One-time history import:** a guide page that links to Garmin's (and Strava's) "export my data", and an upload where the user drops the whole export ZIP. Stramin finds and imports the activities. For users without Strava history. | Should |
-| CON-9 | **Duplicate detection:** when the same workout arrives from both Strava and Garmin, it is shown and counted **once**. Two activities match when sport, start time, duration and distance are close (within tolerances, not exactly equal). | Must |
+| CON-10 | **Upload:** the user uploads Strava's or Garmin's data export ZIP, or single workout files (.fit, .gpx, .tcx). The files are read in the browser; only workout summaries are sent. A guide page explains Garmin's export. Uploads stay until the user removes them ([ADR 0014](decisions/0014-garmin-sync-and-uploads.md)). | Must |
+| CON-11 | **One workout by hand:** sport, name, date, start time, duration and distance. | Should |
+| CON-9 | **Duplicate detection:** when the same workout arrives from several sources (Strava, Garmin, uploads), it is shown and counted **once**. Two activities match when the start is within 5 minutes, the sport is the same (or one is "other"), and duration and distance differ by at most 15 % (or 3 min / 300 m). Garmin's copy is shown first ([ADR 0014](decisions/0014-garmin-sync-and-uploads.md)). | Must |
 
 ## 3. Sports (SPT)
 

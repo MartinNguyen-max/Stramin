@@ -1,66 +1,92 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { after, type NextRequest, NextResponse } from "next/server";
+import {
+  GarminTakenError,
+  saveGarminConnection,
+} from "@/features/garmin/connection";
+import { requestRecentActivities } from "@/features/garmin/sync";
 import {
   exchangeCode,
   fetchPermissions,
   fetchUserId,
   PKCE_COOKIE,
 } from "@/lib/garmin/oauth";
+import { supabaseConfig } from "@/lib/supabase/config";
+import { createClient } from "@/lib/supabase/server";
 
 /**
- * SPIKE – Garmin connection test.
- * Garmin redirects here after consent. We exchange the code for tokens (server side),
- * fetch the Garmin user ID and permissions, and show them. Tokens are NOT stored or shown.
+ * Garmin redirects here after the user approved (CON-7). Exchanges the code (server side), stores the encrypted
+ * tokens and sends the user back. From then on Garmin pushes every new workout to /api/garmin/webhook.
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-  const code = params.get("code");
-  const state = params.get("state");
-  const saved = request.cookies.get(PKCE_COOKIE)?.value;
+  const origin = request.nextUrl.origin;
 
-  if (!code || !state || !saved) {
-    return NextResponse.json(
-      { ok: false, error: "Missing code, state or PKCE cookie. Start again." },
-      { status: 400 },
-    );
+  let saved: {
+    verifier?: string;
+    state?: string;
+    next?: string;
+    user?: string;
+  } = {};
+  try {
+    saved = JSON.parse(request.cookies.get(PKCE_COOKIE)?.value ?? "{}");
+  } catch {
+    // Invalid cookie: handled as a state mismatch below.
   }
-
-  const { verifier, state: savedState } = JSON.parse(saved) as {
-    verifier: string;
-    state: string;
+  const next = saved.next ?? "/settings";
+  const finish = (result: string) => {
+    const url = new URL(next, origin);
+    url.searchParams.set("garmin", result);
+    const response = NextResponse.redirect(url);
+    response.cookies.delete({ name: PKCE_COOKIE, path: "/api/garmin" });
+    return response;
   };
-  if (state !== savedState) {
-    return NextResponse.json(
-      { ok: false, error: "State mismatch." },
-      { status: 400 },
-    );
+
+  // The user pressed "Cancel" on Garmin.
+  if (params.get("error")) return finish("denied");
+
+  const code = params.get("code");
+  if (
+    !code ||
+    !saved.verifier ||
+    !params.get("state") ||
+    params.get("state") !== saved.state
+  ) {
+    return finish("failed");
   }
+
+  // The same user that started the connection must still be logged in.
+  const { data } = supabaseConfig()
+    ? await (await createClient()).auth.getClaims()
+    : { data: null };
+  const userId = data?.claims?.sub;
+  if (!userId || userId !== saved.user) return finish("failed");
 
   try {
-    const tokens = await exchangeCode(code, verifier);
-    const { userId } = await fetchUserId(tokens.access_token);
-
-    // The permissions check is informational only. A failure must not fail the test.
+    const tokens = await exchangeCode(code, saved.verifier);
+    const { userId: garminUserId } = await fetchUserId(tokens.access_token);
     const permissions = await fetchPermissions(tokens.access_token)
       .then((result) => result.permissions)
       .catch((error: unknown) => {
-        console.warn("[garmin-spike] permissions check failed", error);
-        return `Not available: ${error instanceof Error ? error.message : "unknown error"}`;
+        console.warn("[garmin] permissions check failed", error);
+        return [] as string[];
       });
-
-    const response = NextResponse.json({
-      ok: true,
-      message: "Garmin connection works.",
-      garminUserId: userId,
+    const connection = await saveGarminConnection(
+      userId,
+      garminUserId,
+      tokens,
       permissions,
-      accessTokenExpiresInSeconds: tokens.expires_in,
-    });
-    response.cookies.delete({ name: PKCE_COOKIE, path: "/api/garmin" });
-    return response;
-  } catch (error) {
-    console.error("[garmin-spike] callback failed", error);
-    return NextResponse.json(
-      { ok: false, error: "Garmin connection failed. See Vercel logs." },
-      { status: 502 },
     );
+    // The latest workouts, so the user doesn't wait for the next one (works where Garmin allows it).
+    after(() => requestRecentActivities(connection));
+    // Without permission to share activities, nothing will arrive: tell the user.
+    if (permissions.length > 0 && !permissions.includes("ACTIVITY_EXPORT")) {
+      return finish("permission");
+    }
+  } catch (error) {
+    if (error instanceof GarminTakenError) return finish("taken");
+    console.error("[garmin] callback failed", error);
+    return finish("failed");
   }
+
+  return finish("connected");
 }

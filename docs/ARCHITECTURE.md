@@ -69,8 +69,16 @@ The Refresh button runs a quick sync: the activities of the last few days.
 ### 3b. Strava rolling cache ([ADR 0009](decisions/0009-strava-rolling-cache.md))
 Every activity has `fetched_at`. The hourly job re-fetches all summaries once a day (a full refresh), and deletes Strava activities that weren't re-fetched for 7 days.
 
-### 3c. Garmin
-Garmin pushes new activities to a webhook (Starter tier, no history). The author's own data can also be pulled with a Personal API key. The details follow once access is granted.
+### 3c. Garmin ([ADR 0014](decisions/0014-garmin-sync-and-uploads.md), 2026-12-11)
+1. "Connect Garmin" → `/api/garmin/connect` (OAuth2 + PKCE, logged-in users only) → `/api/garmin/callback` stores the encrypted tokens in `connections` (provider `garmin`) and asks Garmin for the last month.
+2. Garmin pushes new and edited activities to `/api/garmin/webhook`. The handler answers 200 at once and upserts the activity with `after()` (summary; details add moving time and power). Permission changes and deregistrations are handled there too.
+3. The hourly job refreshes Garmin tokens. Disconnect ends the registration at Garmin and deletes the Garmin workouts.
+
+### 3d. Uploads (CON-10, CON-11)
+The `/upload` page reads export ZIPs and .fit/.gpx/.tcx files **in the browser** (`features/uploads/read-files.ts`, parsers in `lib/import/`) and sends only summaries in batches of 400 to a server action, which validates them (zod) and upserts them as provider `upload`. One workout can be typed in by hand.
+
+### 3e. Duplicates (CON-9)
+All sources are stored; `lib/analytics/dedupe.ts` hides duplicates when activities are read (start within 5 min, same sport, duration and distance within 15 %). Garmin's copy is shown first.
 
 ### 4. Job runner
 - Supabase Cron calls `/api/jobs/run` **every hour** (`pg_cron` + `pg_net`). The call sends `Authorization: Bearer <CRON_SECRET>`; the secret is in Supabase Vault (`cron_secret`) and in Vercel (`CRON_SECRET`).
@@ -92,7 +100,7 @@ All values are stored in **SI units** (meters, seconds, watts). Units are conver
 |---|---|---|
 | `profiles` | user_id, units, week_start, locale, time_zone, indoor_filter_run, indoor_filter_bike | 1:1 with `auth.users`. `time_zone` is an IANA name (SET-7); empty = automatic. |
 | `connections` | id, user_id, provider, provider_athlete_id, athlete_name, access_token_enc, refresh_token_enc, expires_at, scopes, import_state, imported_count, last_full_sync_at, last_sync_at, last_error | `provider` = strava / garmin (CON-6). **No grants and no RLS policies for users: only the server reads it** (admin connection, always filtered by user id). **Built 2026-11-10.** |
-| `activities` | id, user_id, provider, provider_activity_id, name, sport, sport_type, is_indoor, start_time, start_local, moving_seconds, elapsed_seconds, distance_m, elevation_m, fetched_at | `sport` ∈ swim/bike/run/strength/other. Users can only **read** their own rows (RLS); only the server writes. `start_local` is Strava's local time as text ("2026-11-02T07:15:00Z"). **Built 2026-11-10.** |
+| `activities` | id, user_id, provider, provider_activity_id, name, sport, sport_type, is_indoor, start_time, start_local, moving_seconds, elapsed_seconds, distance_m, elevation_m, avg_watts, weighted_avg_watts, device_watts, best_efforts, power_bests, details_fetched_at, fetched_at | `provider` = strava / garmin / upload (uploads: `provider_activity_id` = `<source>:<id>`). Unique per **(user_id, provider, provider_activity_id)** (ADR 0014). `sport` ∈ swim/bike/run/strength/other. Users can only **read** their own rows (RLS); only the server writes. `start_local` is the athlete's local time as text ("2026-11-02T07:15:00Z"). **Built 2026-11-10.** |
 | *(Storage)* `streams/{user_id}/{activity_id}` | time, distance, heartrate, watts, altitude | Compressed file per activity, not in Postgres ([ADR 0008](decisions/0008-stream-storage.md)) |
 | `activity_best_efforts` | activity_id, user_id, sport, kind (distance/power), target, result, start_offset | One row per activity per distance/duration |
 | `events` | id, user_id, title, event_date, type, image_path, image_x, image_y (image position %), created_at | EVT. **Built 2026-11-10.** |
@@ -113,7 +121,7 @@ All values are stored in **SI units** (meters, seconds, watts). Units are conver
 **Training workouts** (TRN) are static content stored as typed TypeScript/JSON in the codebase, not in the database.
 
 ### Reading activities
-- Since M3/M4 (2026-11-10), pages read activities from the `activities` table (as the user, RLS), never from Strava (NFR-3). The calendar reads only the visible weeks (HOME-10).
+- Since M3/M4 (2026-11-10), pages read activities from the `activities` table (as the user, RLS), never from Strava or Garmin (NFR-3). The calendar reads only the visible weeks (HOME-10), plus a day on each side for duplicate detection (CON-9).
 - The Vercel functions run in **Dublin (`dub1`)**, next to the Supabase database (`eu-west-1`), so each database round trip is short.
 
 ### Performance (2026-11-12)
@@ -196,4 +204,4 @@ GitHub Actions on every pull request: Biome check → type check → Vitest → 
 ## Open questions
 
 - [x] **Strava data terms:** checked. See [research](research/strava-api-terms.md) and [ADR 0009](decisions/0009-strava-rolling-cache.md).
-- [ ] **Garmin terms:** rules on storage and analytics, to be read when we get access.
+- [x] **Garmin terms:** read 2026-11-09 (private notes, not in the repo). Release obligations are in the M11 checklist.

@@ -2,15 +2,19 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { getStravaStatus } from "@/features/activities/data";
+import { getGarminStatus, getStravaStatus } from "@/features/activities/data";
 import { signOut } from "@/features/auth/actions";
 import { NameForm } from "@/features/auth/components/name-form";
 import { getCurrentUser } from "@/features/auth/current-user";
+import { ConnectGarminButton } from "@/features/garmin/components/connect-garmin-button";
+import { GarminNotice } from "@/features/garmin/components/garmin-notice";
+import { GarminSettings } from "@/features/garmin/components/garmin-settings";
 import { SettingsForm } from "@/features/profile/components/settings-form";
 import { getOrCreateProfile } from "@/features/profile/data";
 import type { Settings } from "@/features/profile/schemas";
 import { ConnectStravaButton } from "@/features/strava/components/connect-strava-button";
 import { StravaSettings } from "@/features/strava/components/strava-settings";
+import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Settings");
@@ -18,7 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Settings (UI_SPEC §7): preferences, connections and account. */
-export default function SettingsPage() {
+export default function SettingsPage({
+  searchParams,
+}: PageProps<"/[locale]/settings">) {
   return (
     <Suspense
       fallback={
@@ -29,19 +35,25 @@ export default function SettingsPage() {
         </div>
       }
     >
-      <SettingsContent />
+      <SettingsContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function SettingsContent() {
+async function SettingsContent({
+  searchParams,
+}: {
+  searchParams: PageProps<"/[locale]/settings">["searchParams"];
+}) {
   const t = await getTranslations("Settings");
   const tApp = await getTranslations("App");
   const user = await getCurrentUser();
   const locale = (await getLocale()) as Settings["locale"];
 
-  const [strava, profile] = await Promise.all([
+  const params = await searchParams;
+  const [strava, garmin, profile] = await Promise.all([
     getStravaStatus(user.id),
+    getGarminStatus(user.id),
     getOrCreateProfile(user, locale).catch((error) => {
       console.error("[settings] profile unavailable", error);
       return null;
@@ -59,6 +71,7 @@ async function SettingsContent() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+      <GarminNotice code={params.garmin} />
 
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-6">
         <h2 className="font-semibold">{t("preferences")}</h2>
@@ -84,11 +97,34 @@ async function SettingsContent() {
               <ConnectStravaButton next="/settings" className="self-start" />
             )}
           </li>
-          <li className="flex items-center justify-between gap-4">
-            <span>Garmin</span>
-            <span className="text-muted-foreground">
-              {t("connections.comingSoon")}
-            </span>
+          <li className="flex flex-col gap-2 border-t pt-3">
+            <span className="font-medium">Garmin</span>
+            {garmin.connected ? (
+              <GarminSettings status={garmin} />
+            ) : (
+              <>
+                <p className="text-muted-foreground">
+                  {t("connections.garminText")}
+                </p>
+                <ConnectGarminButton next="/settings" className="self-start" />
+              </>
+            )}
+          </li>
+          <li className="flex flex-col gap-2 border-t pt-3">
+            <span className="font-medium">{t("connections.uploadTitle")}</span>
+            <p className="text-muted-foreground">
+              {t("connections.uploadText")}
+            </p>
+            <Link
+              href="/upload"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "self-start",
+              })}
+            >
+              {t("connections.uploadLink")}
+            </Link>
           </li>
         </ul>
       </section>

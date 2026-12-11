@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { getStravaStatus, loadEffortData } from "@/features/activities/data";
+import { hasTrainingData, loadEffortData } from "@/features/activities/data";
 import type { CurrentUser } from "@/features/auth/current-user";
 import {
   type BestEffort,
@@ -15,7 +15,7 @@ import { personalBests } from "@/lib/db/schema";
 
 export type BestEffortsResult = {
   efforts: BestEffort[];
-  /** All activities (volume checks, progress), or null when Strava isn't connected. */
+  /** All activities (volume checks, progress), or null when there is no training data. */
   activities: EffortActivity[] | null;
   /** False when the manual values can't be read (the table doesn't exist yet). */
   manualAvailable: boolean;
@@ -31,11 +31,9 @@ export type BestEffortsResult = {
 export async function loadBestEfforts(
   user: CurrentUser,
 ): Promise<BestEffortsResult> {
-  // The own values load while the Strava status is checked (performance, 2026-11-12).
+  // The own values load while the connections are checked (performance, 2026-11-12).
   const [data, manual] = await Promise.all([
-    getStravaStatus(user.id).then((status) =>
-      status.connected ? loadEffortData(user) : null,
-    ),
+    hasTrainingData(user).then((has) => (has ? loadEffortData(user) : null)),
     listManualEfforts(user).catch((error) => {
       console.error("[best efforts] manual values unavailable", error);
       return null;
