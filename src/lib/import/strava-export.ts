@@ -14,7 +14,8 @@ import { cleanNumbers, type ImportedActivity } from "./types";
  *
  * Columns used: id, date, name, type, "Elapsed Time" and "Moving Time" (seconds), "Distance" (the first is
  * km, the second meters), "Elevation Gain", "Average Watts", "Weighted Average Power", and "Tag" (English
- * words like "riding|virtual" in every language, used when the type isn't known).
+ * words like "riding|virtual" in every language, used when the type isn't known), and "Filename" (the workout's
+ * file in the ZIP, e.g. "activities/123.fit.gz": rides with power are read from it for their power curve).
  */
 
 /** Month names by their first three letters: English, Danish/Norwegian, Swedish, German, Dutch… */
@@ -165,6 +166,7 @@ const HEADERS = {
   weighted: ["weighted average power", "vægtet gennemsnitseffekt"],
   trainer: ["trainer"],
   tag: ["tag", "activity tag"],
+  file: ["filename", "filnavn"],
 };
 
 /** Where Strava puts each column, in every language. */
@@ -180,6 +182,7 @@ const POSITIONS = {
   elevation: 20,
   watts: 33,
   weighted: 46,
+  file: 12,
   trainer: -1,
   tag: -1,
 };
@@ -205,6 +208,7 @@ function columnsByName(names: string[]): Columns | null {
     weighted: first(HEADERS.weighted),
     trainer: first(HEADERS.trainer),
     tag: first(HEADERS.tag),
+    file: first(HEADERS.file),
   };
   return columns.id < 0 || columns.date < 0 || columns.type < 0
     ? null
@@ -220,13 +224,21 @@ function columnsByPosition(names: string[], row: string[] | undefined) {
   return looksRight ? { ...POSITIONS, tag: names.lastIndexOf("tag") } : null;
 }
 
-/** Reads activities.csv. Rows that can't be read are counted, not fatal. */
+/**
+ * Reads activities.csv. Rows that can't be read are counted, not fatal. `files`: each activity's file in the ZIP
+ * by Strava id, when it has one.
+ */
 export function parseStravaExport(
   csv: string,
   timeZone: string,
-): { activities: ImportedActivity[]; skipped: number } {
+): {
+  activities: ImportedActivity[];
+  skipped: number;
+  files: Map<string, string>;
+} {
+  const files = new Map<string, string>();
   const [header, ...rows] = parseCsv(csv);
-  if (!header) return { activities: [], skipped: 0 };
+  if (!header) return { activities: [], skipped: 0, files };
   const names = header.map((name) => name.trim().toLowerCase());
   const column = columnsByName(names) ?? columnsByPosition(names, rows[0]);
   if (!column) throw new Error("Not Strava's activities.csv");
@@ -256,6 +268,8 @@ export function parseStravaExport(
     const trainer = ["1", "true"].includes(
       (cell(column.trainer) ?? "").trim().toLowerCase(),
     );
+    const file = cell(column.file)?.trim();
+    if (file) files.set(id, file);
     activities.push(
       cleanNumbers({
         source: "strava",
@@ -276,5 +290,5 @@ export function parseStravaExport(
       }),
     );
   }
-  return { activities, skipped };
+  return { activities, skipped, files };
 }

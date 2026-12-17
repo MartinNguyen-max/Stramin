@@ -261,4 +261,21 @@ describe("GPX and TCX", () => {
       startTime: "2026-11-02T16:00:00.000Z",
     });
   });
+
+  it("reads a ride's power curve from TCX trackpoints", () => {
+    // 90 seconds: 30 s at 100 W, 60 s at 300 W.
+    const points = Array.from({ length: 91 }, (_, i) => {
+      const time = new Date(Date.UTC(2026, 10, 2, 16, 0, i)).toISOString();
+      const watts = i < 30 ? 100 : 300;
+      return `<Trackpoint><Time>${time}</Time><Extensions><TPX><Watts>${watts}</Watts></TPX></Extensions></Trackpoint>`;
+    }).join("");
+    const tcx = `<?xml version="1.0"?>
+      <TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
+        <Activities><Activity Sport="Biking"><Id>2026-11-02T16:00:00Z</Id>
+          <Lap StartTime="2026-11-02T16:00:00Z"><TotalTimeSeconds>90</TotalTimeSeconds><Track>${points}</Track></Lap>
+        </Activity></Activities>
+      </TrainingCenterDatabase>`;
+    const [activity] = parseTcx(tcx, ZONE);
+    expect(activity.powerBests).toEqual({ "60": 300 });
+  });
 });

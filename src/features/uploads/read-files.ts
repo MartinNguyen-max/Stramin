@@ -82,6 +82,37 @@ function isWorkoutFile(name: string): boolean {
   return ["fit", "gpx", "tcx"].includes(extension(name));
 }
 
+/**
+ * activities.csv has only average watts. A ride with power gets its best power per duration (BE-3, FTP) from
+ * its file in the ZIP. A file that can't be read just leaves the ride without a power curve.
+ */
+async function addPowerCurves(
+  activities: ImportedActivity[],
+  files: Map<string, string>,
+  entries: FileEntry[],
+  timeZone: string,
+  onProgress: (label: string) => void,
+): Promise<void> {
+  const byName = new Map(
+    entries.map((entry) => [entry.filename.toLowerCase(), entry]),
+  );
+  for (const activity of activities) {
+    if (activity.sport !== "bike" || activity.avgWatts == null) continue;
+    const name = files.get(activity.sourceId)?.toLowerCase();
+    const entry = name ? byName.get(name) : undefined;
+    if (!entry) continue;
+    onProgress(entry.filename);
+    try {
+      const bytes = await entry.getData(new Uint8ArrayWriter());
+      const read = await readWorkoutFile(entry.filename, bytes, timeZone);
+      activity.powerBests =
+        read.find((session) => session.powerBests)?.powerBests ?? null;
+    } catch (error) {
+      console.warn("[uploads] no power curve from", entry.filename, error);
+    }
+  }
+}
+
 async function readZip(
   file: File,
   timeZone: string,
@@ -104,7 +135,8 @@ async function readZip(
       onProgress(stravaCsv.filename);
       try {
         const csv = await stravaCsv.getData(new TextWriter());
-        const { activities, skipped } = parseStravaExport(csv, timeZone);
+        const { activities, skipped, files } = parseStravaExport(csv, timeZone);
+        await addPowerCurves(activities, files, entries, timeZone, onProgress);
         return {
           activities,
           failed: skipped > 0 ? [`activities.csv (${skipped})`] : [],

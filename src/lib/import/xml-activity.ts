@@ -1,3 +1,4 @@
+import { bestPowers, POWER_DURATIONS } from "@/lib/analytics/power";
 import type { Sport } from "@/lib/analytics/sports";
 import { localInZone } from "@/lib/local-time";
 import { cleanNumbers, type ImportedActivity } from "./types";
@@ -48,6 +49,7 @@ function summary(
     ImportedActivity,
     "source" | "sourceId" | "startTime" | "startLocal" | "powerBests"
   >,
+  powerBests: Record<string, number> | null = null,
 ): ImportedActivity {
   return cleanNumbers({
     ...fields,
@@ -55,8 +57,26 @@ function summary(
     sourceId: `${start.toISOString().slice(0, 19)}-${fields.sport}`,
     startTime: start.toISOString(),
     startLocal: localInZone(start, timeZone),
-    powerBests: null,
+    powerBests,
   });
+}
+
+/** Best power per duration (BE-3) from a ride's trackpoints with watts, or null. */
+function tcxPowerBests(
+  activity: Element,
+  start: Date,
+): Record<string, number> | null {
+  const time: number[] = [];
+  const watts: number[] = [];
+  for (const point of all(activity, "Trackpoint")) {
+    const at = Date.parse(text(point, "Time"));
+    if (!Number.isFinite(at)) continue;
+    time.push((at - start.getTime()) / 1000);
+    watts.push(Number(text(point, "Watts")) || 0);
+  }
+  if (!watts.some((value) => value > 0)) return null;
+  const bests = bestPowers(time, watts, POWER_DURATIONS);
+  return Object.keys(bests).length > 0 ? bests : null;
 }
 
 /** Below this speed between two points the athlete counts as standing still. */
@@ -151,22 +171,30 @@ export function parseTcx(xml: string, timeZone: string): ImportedActivity[] {
       times.length > 1 ? (Math.max(...times) - start.getTime()) / 1000 : timer;
     const sportAttr = activity.getAttribute("Sport") ?? "Other";
     const name = text(activity, "Notes");
+    const sport = sportFromText(`${sportAttr} ${name}`);
     result.push(
-      summary(start, timeZone, {
-        name,
-        sport: sportFromText(`${sportAttr} ${name}`),
-        sportType: sportAttr,
-        indoor: isIndoorText(name),
-        movingSeconds: timer || elapsed,
-        elapsedSeconds: Math.max(elapsed, timer),
-        distanceM: meters,
-        elevationM: null,
-        avgWatts:
-          watts.length > 0
-            ? watts.reduce((sum, value) => sum + value, 0) / watts.length
-            : null,
-        weightedAvgWatts: null,
-      }),
+      summary(
+        start,
+        timeZone,
+        {
+          name,
+          sport,
+          sportType: sportAttr,
+          indoor: isIndoorText(name),
+          movingSeconds: timer || elapsed,
+          elapsedSeconds: Math.max(elapsed, timer),
+          distanceM: meters,
+          elevationM: null,
+          avgWatts:
+            watts.length > 0
+              ? watts.reduce((sum, value) => sum + value, 0) / watts.length
+              : null,
+          weightedAvgWatts: null,
+        },
+        sport === "bike" && watts.length > 0
+          ? tcxPowerBests(activity, start)
+          : null,
+      ),
     );
   }
   return result;

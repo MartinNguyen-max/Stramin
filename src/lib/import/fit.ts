@@ -61,9 +61,11 @@ export function parseFit(
     const elapsed = session.totalElapsedTime ?? session.totalTimerTime ?? 0;
     const end = start + elapsed;
 
-    // Best power per duration from this session's power data (BE-3).
+    // Best power per duration from this session's power data (BE-3). Some apps (e.g. MOWL) record power every
+    // second but leave the session's average out, so the records decide.
     let powerBests: Record<string, number> | null = null;
-    if (sport === "bike" && session.avgPower) {
+    let recordAverage: number | null = null;
+    if (sport === "bike") {
       const time: number[] = [];
       const watts: number[] = [];
       for (const record of records) {
@@ -72,8 +74,12 @@ export function parseFit(
         time.push(at - start);
         watts.push(record.power ?? 0);
       }
-      const bests = bestPowers(time, watts, POWER_DURATIONS);
-      if (Object.keys(bests).length > 0) powerBests = bests;
+      if (watts.some((value) => value > 0)) {
+        const bests = bestPowers(time, watts, POWER_DURATIONS);
+        if (Object.keys(bests).length > 0) powerBests = bests;
+        recordAverage =
+          watts.reduce((sum, value) => sum + value, 0) / watts.length;
+      }
     }
 
     const startDate = new Date(start * 1000);
@@ -98,7 +104,7 @@ export function parseFit(
         elapsedSeconds: elapsed,
         distanceM: session.totalDistance ?? 0,
         elevationM: session.totalAscent ?? null,
-        avgWatts: session.avgPower ?? null,
+        avgWatts: session.avgPower ?? recordAverage,
         weightedAvgWatts: session.normalizedPower ?? null,
         powerBests,
       }),
