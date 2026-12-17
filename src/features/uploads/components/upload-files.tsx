@@ -134,7 +134,6 @@ export function UploadFiles({ timeZone }: { timeZone: string }) {
         <UploadSuccess
           title={t("done", { count: state.saved })}
           month={state.month}
-          autoRedirect={state.failed.length === 0}
         >
           {state.duplicates > 0 && (
             <p className="text-muted-foreground">
