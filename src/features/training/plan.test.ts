@@ -113,7 +113,13 @@ describe("blocks and distance (owner feedback T1, T3)", () => {
 
 describe("bike power targets", () => {
   const power = [
-    { duration: 1200, watts: 280, activityId: "1", date: "2026-10-01" },
+    {
+      duration: 1200,
+      watts: 280,
+      source: "ride" as const,
+      activityId: "1",
+      date: "2026-10-01",
+    },
   ];
 
   test("FTP is 95 % of the best 20 minutes", () => {

@@ -48,9 +48,49 @@ export function bestPowers(
 export type PowerBest = {
   duration: number;
   watts: number;
-  activityId: string;
-  date: string;
+  /** "YYYY-MM-DD"; a value entered by hand may have none. */
+  date: string | null;
+  /** From a ride (`activityId` is the ride) or entered by hand (BE-8). */
+  source: "ride" | "manual";
+  activityId?: string;
+  /** For a value entered by hand: the best from rides, when there is one. */
+  rideWatts?: number;
 };
+
+/** A value entered by hand (BE-8). */
+export type ManualPower = {
+  duration: number;
+  watts: number;
+  date: string | null;
+};
+
+export function isPowerDuration(duration: number): boolean {
+  return (POWER_DURATIONS as readonly number[]).includes(duration);
+}
+
+/** The user's own values win over the rides' best, like the running times (BE-7, BE-8). */
+export function mergePowerBests(
+  rides: PowerBest[],
+  manual: ManualPower[],
+): PowerBest[] {
+  const result: PowerBest[] = [];
+  for (const duration of POWER_DURATIONS) {
+    const ride = rides.find((entry) => entry.duration === duration);
+    const own = manual.find((entry) => entry.duration === duration);
+    if (own) {
+      result.push({
+        duration,
+        watts: own.watts,
+        date: own.date,
+        source: "manual",
+        rideWatts: ride?.watts,
+      });
+    } else if (ride) {
+      result.push(ride);
+    }
+  }
+  return result;
+}
 
 /** The best value per duration across rides (BE-3). */
 export function bestPowerAcross(
@@ -69,6 +109,7 @@ export function bestPowerAcross(
         best = {
           duration,
           watts,
+          source: "ride",
           activityId: ride.id,
           date: ride.startLocal.slice(0, 10),
         };

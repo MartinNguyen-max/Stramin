@@ -100,5 +100,29 @@ export const personalBests = pgTable(
   ],
 );
 
+/**
+ * Bike power entered by hand (BE-8, owner feedback 2026-12-17): best average watts for 1, 5, 20 or 60 minutes.
+ * It wins over the power from rides, like the running times (BE-7). One row per user and duration.
+ */
+export const personalPowerBests = pgTable(
+  "personal_power_bests",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    /** 60, 300, 1200 or 3600 seconds. */
+    durationS: integer("duration_s").notNull(),
+    watts: integer("watts").notNull(),
+    achievedOn: date("achieved_on"),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.durationS] }),
+    ...ownRowPolicies("personal_power_bests", table.userId),
+  ],
+).enableRLS();
+
 export type GoalRow = typeof goals.$inferSelect;
 export type PersonalBestRow = typeof personalBests.$inferSelect;

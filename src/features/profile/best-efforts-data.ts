@@ -9,9 +9,14 @@ import {
   type ManualEffort,
   mergeBestEfforts,
 } from "@/lib/analytics/best-efforts";
-import { bestPowerAcross, type PowerBest } from "@/lib/analytics/power";
+import {
+  bestPowerAcross,
+  type ManualPower,
+  mergePowerBests,
+  type PowerBest,
+} from "@/lib/analytics/power";
 import { withRls } from "@/lib/db/rls";
-import { personalBests } from "@/lib/db/schema";
+import { personalBests, personalPowerBests } from "@/lib/db/schema";
 
 export type BestEffortsResult = {
   efforts: BestEffort[];
@@ -19,8 +24,10 @@ export type BestEffortsResult = {
   activities: EffortActivity[] | null;
   /** False when the manual values can't be read (the table doesn't exist yet). */
   manualAvailable: boolean;
-  /** Best bike power per duration (BE-3), from rides with a power meter. */
+  /** Best bike power per duration (BE-3), from rides with a power meter, and the user's own values (BE-8). */
   power: PowerBest[];
+  /** False when the own power values can't be read (the table doesn't exist yet). */
+  manualPowerAvailable: boolean;
 };
 
 /**
@@ -32,10 +39,14 @@ export async function loadBestEfforts(
   user: CurrentUser,
 ): Promise<BestEffortsResult> {
   // The own values load while the connections are checked (performance, 2026-11-12).
-  const [data, manual] = await Promise.all([
+  const [data, manual, manualPower] = await Promise.all([
     hasTrainingData(user).then((has) => (has ? loadEffortData(user) : null)),
     listManualEfforts(user).catch((error) => {
       console.error("[best efforts] manual values unavailable", error);
+      return null;
+    }),
+    listManualPower(user).catch((error) => {
+      console.error("[best efforts] own power unavailable", error);
       return null;
     }),
   ]);
@@ -46,8 +57,64 @@ export async function loadBestEfforts(
     ),
     activities: data?.activities ?? null,
     manualAvailable: manual !== null,
-    power: data ? bestPowerAcross(data.rides) : [],
+    power: mergePowerBests(
+      data ? bestPowerAcross(data.rides) : [],
+      manualPower ?? [],
+    ),
+    manualPowerAvailable: manualPower !== null,
   };
+}
+
+export async function listManualPower(
+  user: CurrentUser,
+): Promise<ManualPower[]> {
+  const rows = await withRls(user.claims, (tx) =>
+    tx
+      .select()
+      .from(personalPowerBests)
+      .where(eq(personalPowerBests.userId, user.id)),
+  );
+  return rows.map((row) => ({
+    duration: row.durationS,
+    watts: row.watts,
+    date: row.achievedOn,
+  }));
+}
+
+export async function saveManualPower(
+  user: CurrentUser,
+  power: ManualPower,
+): Promise<void> {
+  const values = {
+    watts: Math.round(power.watts),
+    achievedOn: power.date,
+    updatedAt: new Date(),
+  };
+  await withRls(user.claims, (tx) =>
+    tx
+      .insert(personalPowerBests)
+      .values({ userId: user.id, durationS: power.duration, ...values })
+      .onConflictDoUpdate({
+        target: [personalPowerBests.userId, personalPowerBests.durationS],
+        set: values,
+      }),
+  );
+}
+
+export async function deleteManualPower(
+  user: CurrentUser,
+  duration: number,
+): Promise<void> {
+  await withRls(user.claims, (tx) =>
+    tx
+      .delete(personalPowerBests)
+      .where(
+        and(
+          eq(personalPowerBests.userId, user.id),
+          eq(personalPowerBests.durationS, duration),
+        ),
+      ),
+  );
 }
 
 export async function listManualEfforts(

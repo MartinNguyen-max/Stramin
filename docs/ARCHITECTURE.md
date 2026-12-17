@@ -109,6 +109,7 @@ All values are stored in **SI units** (meters, seconds, watts). Units are conver
 | `goals` | id, user_id, sport (run/bike/swim/triathlon), distance_m, target_seconds, swim/bike/run/transition_seconds (triathlon splits, null otherwise), created_at | GOAL. **Built 2026-11-10;** triathlon splits 2026-11-11. |
 | `weekly_goals` | user_id (key), total_seconds, swim/bike/run_meters, swim/bike/run_seconds, updated_at | The weekly goal (WEEK-1, owner feedback 2026-11-17). Every column optional; a sport has a distance **or** a time (check constraints). An empty goal is deleted. RLS: own row only. **Built 2026-11-17.** |
 | `personal_bests` | user_id, sport, distance_m (together the key), seconds, achieved_on, updated_at | **Manual** best efforts only (BE-7, [ADR 0011](decisions/0011-best-efforts-v1.md)). **Built 2026-11-10.** |
+| `personal_power_bests` | user_id, duration_s (together the key), watts, achieved_on, updated_at | Bike power entered by hand (BE-8): 60, 300, 1200 or 3600 s. Wins over the rides' best. RLS: own rows only. **Built 2026-12-17.** |
 | `webhook_events` | id, payload, received_at, processed_at | Audit and debugging *(not built: Vercel logs are enough for now)* |
 | `api_usage` | provider, window, used, limit | Rate-limit tracking *(not built: usage headers are checked per run, ADR 0012)* |
 

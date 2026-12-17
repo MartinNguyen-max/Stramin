@@ -33,7 +33,7 @@ Each requirement has an ID (e.g. `ACC-1`), so the plan, code and tests can refer
 | CON-10 | **Upload:** the user uploads Strava's or Garmin's data export ZIP, or single workout files (.fit, .gpx, .tcx). The files are read in the browser; only workout summaries are sent. A guide page explains both exports (DATA-1). Uploads stay until the user removes them ([ADR 0014](decisions/0014-garmin-sync-and-uploads.md)). | Must |
 | CON-11 | **One workout by hand:** sport, name, date, start time, duration and distance. | Should |
 | CON-12 | **Your uploads:** a list of the user's uploads, newest first: "Uploaded 32 workouts", when, the file name and the workouts' date span. Each upload can be undone as a whole (only its workouts are removed); "Remove all uploads" stays. About three show at a time; the list scrolls and loads more (owner feedback 2026-12-17). Strava's `activities.csv` is read in English, Danish and, by column position, any other language. | Must |
-| CON-9 | **Duplicate detection:** when the same workout arrives from several sources (Strava, Garmin, uploads), it is shown and counted **once**. Two activities match when the start is within 5 minutes, the sport is the same (or one is "other"), and duration and distance differ by at most 15 % (or 3 min / 300 m). Garmin's copy is shown first ([ADR 0014](decisions/0014-garmin-sync-and-uploads.md)). | Must |
+| CON-9 | **Duplicate detection:** when the same workout arrives from several sources (Strava, Garmin, uploads), it is shown and counted **once**. Two activities match when the start is within 5 minutes, the sport is the same (or one is "other"), and they overlap in time (durations and distances are not compared: pauses are counted differently, owner feedback 2026-12-17). Garmin's copy is shown first ([ADR 0014](decisions/0014-garmin-sync-and-uploads.md)). | Must |
 
 ## 2b. Getting your data (DATA)
 
@@ -99,6 +99,7 @@ Best efforts are shown on the **Profile** page (2026-11-10: the separate "Record
 | BE-8 | **Runs count pauses** (elapsed time), like Strava. Where possible, Strava's own best efforts are used (exact); otherwise the estimate (ADR 0013). | Must |
 | BE-9 | **Predicted race times** with their pace: running (5 km … marathon) from VDOT; **bike** (20/40/90/180 km) and **swim** (400 m/1/1.9/3.8 km) with Riegel's formula from the strongest effort (owner feedback P5). | Must |
 | BE-7 | The user can **change a best effort** by hand (e.g. a race done before Strava). A manual value wins over the Strava value and can be reset. | Must |
+| BE-8 | The user can **set their own bike power** for 1, 5, 20 and 60 minutes, with an optional date (owner feedback 2026-12-17). An own value wins over the rides' best (so also the FTP), shows "Rides: 228 W" beside it, and can be reset. Rides' power also comes from the workout files in a Strava export (.fit and .tcx), since `activities.csv` has only average watts. | Must |
 
 ## 6. Events (EVT)
 

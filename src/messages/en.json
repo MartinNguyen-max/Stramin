@@ -498,13 +498,29 @@
       "title": "Bike power",
       "ftp": "FTP ≈ {watts} W",
       "ftpNote": "95 % of your best 20 minutes",
-      "none": "Your best power shows up here after the next sync, for rides with a power meter.",
+      "none": "Your best power shows up here from rides with a power meter. You can also set it yourself.",
       "viewRide": "View the ride on Strava",
       "durations": {
         "60": "1 min",
         "300": "5 min",
         "1200": "20 min",
         "3600": "60 min"
+      },
+      "edit": "Set your own {duration} power",
+      "editTitle": "Your best power for {duration}",
+      "wattsLabel": "Watts",
+      "dateLabel": "Date (optional)",
+      "save": "Save",
+      "cancel": "Cancel",
+      "reset": "Use the rides' best",
+      "remove": "Remove",
+      "manual": "Own value",
+      "fromRides": "Rides: {watts} W",
+      "errors": {
+        "wattsInvalid": "Enter whole watts, e.g. 245.",
+        "dateInvalid": "The date can't be in the future.",
+        "unavailable": "Saving isn't possible right now. Please try again later.",
+        "generic": "That didn't work. Please try again."
       }
     },
     "predictions": {
@@ -1093,8 +1109,7 @@
       "single": "A single workout: in Garmin Connect or Strava, open the workout and choose Export original (.fit) or Export GPX/TCX."
     },
     "success": {
-      "open": "Show in calendar",
-      "redirect": "Opening the calendar in {seconds} s…"
+      "open": "Show in calendar"
     },
     "manual": {
       "title": "Add one workout",

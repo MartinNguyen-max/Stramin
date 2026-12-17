@@ -498,13 +498,29 @@
       "title": "Watt på cyklen",
       "ftp": "FTP ≈ {watts} W",
       "ftpNote": "95 % af dine bedste 20 minutter",
-      "none": "Dine bedste watt vises her efter næste synkronisering, for ture med wattmåler.",
+      "none": "Din bedste effekt vises her fra ture med wattmåler. Du kan også selv skrive den ind.",
       "viewRide": "Se turen på Strava",
       "durations": {
         "60": "1 min",
         "300": "5 min",
         "1200": "20 min",
         "3600": "60 min"
+      },
+      "edit": "Skriv din egen effekt for {duration}",
+      "editTitle": "Din bedste effekt for {duration}",
+      "wattsLabel": "Watt",
+      "dateLabel": "Dato (valgfri)",
+      "save": "Gem",
+      "cancel": "Annuller",
+      "reset": "Brug turenes bedste",
+      "remove": "Fjern",
+      "manual": "Egen værdi",
+      "fromRides": "Ture: {watts} W",
+      "errors": {
+        "wattsInvalid": "Skriv hele watt, fx 245.",
+        "dateInvalid": "Datoen kan ikke ligge i fremtiden.",
+        "unavailable": "Det kan ikke gemmes lige nu. Prøv igen senere.",
+        "generic": "Det virkede ikke. Prøv igen."
       }
     },
     "predictions": {
@@ -1093,8 +1109,7 @@
       "single": "En enkelt træning: åbn træningen i Garmin Connect eller Strava og vælg Eksportér original (.fit) eller Eksportér GPX/TCX."
     },
     "success": {
-      "open": "Vis i kalenderen",
-      "redirect": "Kalenderen åbner om {seconds} sek.…"
+      "open": "Vis i kalenderen"
     },
     "manual": {
       "title": "Tilføj én træning",

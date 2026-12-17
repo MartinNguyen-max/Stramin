@@ -82,6 +82,12 @@ The owner's Strava ZIP was refused ("no workouts found") and a re-zipped folder 
 - [x] `uploads` table + `activities.upload_id`; earlier uploads grouped by when they were saved (migration applied to the cloud database)
 - [x] Upload page: "Your uploads" list with Undo per upload, lazy loading; "Remove all uploads" stays (CON-12)
 - [ ] Owner: upload `export_…zip` again as it came from Strava, check the calendar
+- [x] Duplicates: the start (5 min) + same sport + overlapping in time decide; duration and distance no longer (CON-9, owner feedback 2026-12-17)
+- [x] After an upload: no automatic jump to Home, a "Show in calendar" button instead
+- [x] Power curves from the .fit/.tcx files in Strava's ZIP (also MOWL files without a session average): FTP from the whole history again
+- [x] Own bike power per duration (BE-8), `personal_power_bests` (migration applied)
+- [ ] Owner: upload the Strava ZIP once more, so the rides get their power curves (FTP ≈ 233 W from 245 W on 24 Feb 2026)
+- [ ] Owner: decide on "Which data do you prefer: Strava or Garmin?" (see the report)
 
 ### M3.13 – Make the data flow easy *(work mode, 2026-12-17, [data-sources-2026-12.md](research/data-sources-2026-12.md))*
 The default way in: upload your history once (Strava or Garmin export), connect Garmin Connect for new workouts.

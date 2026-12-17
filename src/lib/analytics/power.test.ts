@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { bestPowerAcross, bestPowers } from "./power";
+import { bestPowerAcross, bestPowers, mergePowerBests } from "./power";
 
 describe("bestPowers", () => {
   test("finds the best window, also with irregular samples", () => {
@@ -44,8 +44,62 @@ describe("bestPowerAcross", () => {
       { id: "c", startLocal: "2026-11-02T07:00:00Z", powerBests: null },
     ]);
     expect(result).toEqual([
-      { duration: 60, watts: 400, activityId: "a", date: "2026-10-01" },
-      { duration: 1200, watts: 290, activityId: "b", date: "2026-11-01" },
+      {
+        duration: 60,
+        watts: 400,
+        source: "ride",
+        activityId: "a",
+        date: "2026-10-01",
+      },
+      {
+        duration: 1200,
+        watts: 290,
+        source: "ride",
+        activityId: "b",
+        date: "2026-11-01",
+      },
+    ]);
+  });
+});
+
+describe("mergePowerBests", () => {
+  test("own values win and keep the rides' best beside them", () => {
+    const rides = [
+      {
+        duration: 60,
+        watts: 400,
+        source: "ride" as const,
+        activityId: "a",
+        date: "2026-10-01",
+      },
+      {
+        duration: 1200,
+        watts: 228,
+        source: "ride" as const,
+        activityId: "b",
+        date: "2026-12-10",
+      },
+    ];
+    const result = mergePowerBests(rides, [
+      { duration: 1200, watts: 245, date: "2026-02-24" },
+      { duration: 3600, watts: 230, date: null },
+    ]);
+    expect(result).toEqual([
+      rides[0],
+      {
+        duration: 1200,
+        watts: 245,
+        date: "2026-02-24",
+        source: "manual",
+        rideWatts: 228,
+      },
+      {
+        duration: 3600,
+        watts: 230,
+        date: null,
+        source: "manual",
+        rideWatts: undefined,
+      },
     ]);
   });
 });

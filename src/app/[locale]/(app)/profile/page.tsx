@@ -38,8 +38,10 @@ async function ProfileContent() {
   const user = await getCurrentUser();
   const locale = (await getLocale()) as "en" | "da";
 
-  const [{ units, timeZone }, { efforts, activities, manualAvailable, power }] =
-    await Promise.all([getPreferences(user, locale), loadBestEfforts(user)]);
+  const [
+    { units, timeZone },
+    { efforts, activities, manualAvailable, power, manualPowerAvailable },
+  ] = await Promise.all([getPreferences(user, locale), loadBestEfforts(user)]);
   const name = user.name ?? user.email ?? "";
 
   return (
@@ -100,7 +102,7 @@ async function ProfileContent() {
         </div>
       </section>
 
-      <PowerCard power={power} />
+      <PowerCard power={power} editable={manualPowerAvailable} />
       <LevelCard efforts={efforts} units={units} />
       {activities && (
         <ProgressCard
