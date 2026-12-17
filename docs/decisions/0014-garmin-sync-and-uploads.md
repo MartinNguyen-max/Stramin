@@ -27,8 +27,8 @@ The owner no longer has Strava API access (the Strava subscription ended). Strav
 
 ### 3. Duplicates (CON-9)
 - **Everything is stored as it arrives; duplicates are hidden when reading.** Nothing is lost, and if one source goes away (e.g. Strava's 7-day cache), the other copy remains.
-- Two activities are the same workout when: the start is within **5 minutes**, the sport is the same (or one is "other"), and duration and distance differ by at most **15 %** (or 3 minutes / 300 m). A missing distance doesn't block a match.
-- The copy shown, best first: Garmin (API) → Garmin export → file → Strava (API) → Strava export → typed in. A hidden copy still gives its exact best efforts and power when the shown one has none.
+- Two activities are the same workout when: the start is within **5 minutes**, the sport is the same (or one is "other"), and **they overlap in time** (one didn't end before the other started). *Changed 2026-12-17 (owner feedback):* durations and distances are no longer compared. A paused watch made Strava's copy of a run 24 minutes longer than Garmin's, so the 15 % rule showed it twice; nobody does two workouts of one sport at the same time. Checked on the owner's 914 workouts: 8 duplicates found (4 Strava–Garmin, 4 inside Strava: a trainer app and a watch uploading the same ride), no wrong matches.
+- The copy shown, best first: Garmin (API) → Garmin export → file → Strava (API) → Strava export → typed in; from the same source, the copy with the longer distance. A hidden copy still gives its exact best efforts and power when the shown one has none.
 - `src/lib/analytics/dedupe.ts`, pure and unit tested. The calendar reads one extra day on each side of the period, so a duplicate just outside it is still found.
 - *Alternatives:* skipping duplicates when storing (loses data when one source is deleted; the order of arrival would decide); merging into one row (complex, hard to undo).
 

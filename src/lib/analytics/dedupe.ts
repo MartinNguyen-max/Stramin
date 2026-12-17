@@ -8,12 +8,8 @@ import type { Sport } from "./sports";
 
 /** Two starts this close can be the same workout. */
 export const START_TOLERANCE_MS = 5 * 60 * 1000;
-/** Durations and distances may differ this much (devices and services round and trim differently). */
-const SHARE_TOLERANCE = 0.15;
-const SECONDS_TOLERANCE = 180;
-const METERS_TOLERANCE = 300;
-/** Below this, a distance counts as missing (strength, or a workout typed in without one). */
-const MIN_DISTANCE_M = 100;
+/** A workout without a duration (typed in without one) still lasts this long when checking overlap. */
+const MIN_DURATION_MS = 60 * 1000;
 
 export type DedupeFields = {
   /** The app id (see `activityRef`): tells where the activity came from. */
@@ -39,30 +35,40 @@ export function sourceRank(id: string): number {
   return 1;
 }
 
-function close(a: number, b: number, share: number, absolute: number) {
-  return Math.abs(a - b) <= Math.max(Math.max(a, b) * share, absolute);
+/** The longest time the workout took: some services count pauses, others don't. */
+function durationMs(activity: DedupeFields): number {
+  return Math.max(
+    MIN_DURATION_MS,
+    Math.max(activity.elapsedSeconds, activity.movingSeconds) * 1000,
+  );
 }
 
-function duration(activity: DedupeFields): number {
-  return Math.max(activity.elapsedSeconds, activity.movingSeconds);
-}
-
-/** True when two activities are the same workout. */
+/**
+ * True when two activities are the same workout (owner feedback 2026-12-17: the start is the strongest sign).
+ * The same workout when:
+ * - they start at most 5 minutes apart,
+ * - the sport is the same ("other" matches any sport: services name some workouts differently), and
+ * - they overlap in time: one didn't end before the other started.
+ * Durations and distances are not compared: pauses and GPS make them differ between services (a paused watch
+ * made Strava's copy 24 minutes longer), and nobody does two workouts of one sport at the same time.
+ */
 export function isSameWorkout(a: DedupeFields, b: DedupeFields): boolean {
   if (Math.abs(a.startMs - b.startMs) > START_TOLERANCE_MS) return false;
-  // Services name some workouts differently ("Workout" vs strength): "other" matches any sport.
   if (a.sport !== b.sport && a.sport !== "other" && b.sport !== "other") {
     return false;
   }
-  if (!close(duration(a), duration(b), SHARE_TOLERANCE, SECONDS_TOLERANCE)) {
-    return false;
-  }
-  const bothDistances =
-    a.distanceMeters >= MIN_DISTANCE_M && b.distanceMeters >= MIN_DISTANCE_M;
-  return (
-    !bothDistances ||
-    close(a.distanceMeters, b.distanceMeters, SHARE_TOLERANCE, METERS_TOLERANCE)
-  );
+  const [first, second] = a.startMs <= b.startMs ? [a, b] : [b, a];
+  return second.startMs < first.startMs + durationMs(first);
+}
+
+/**
+ * The better source wins; from the same source (e.g. a trainer app and a watch both uploaded to Strava), the
+ * copy with the longer distance: the other one often has none.
+ */
+function isBetterCopy(a: DedupeFields, b: DedupeFields): boolean {
+  const rank = sourceRank(a.id) - sourceRank(b.id);
+  if (rank !== 0) return rank > 0;
+  return a.distanceMeters > b.distanceMeters;
 }
 
 /**
@@ -93,7 +99,7 @@ export function dedupeActivities<T extends DedupeFields>(
   return groups.map((group) => {
     if (group.length === 1) return group[0];
     const kept = group.reduce((best, activity) =>
-      sourceRank(activity.id) > sourceRank(best.id) ? activity : best,
+      isBetterCopy(activity, best) ? activity : best,
     );
     return merge(
       kept,
