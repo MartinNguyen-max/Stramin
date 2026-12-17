@@ -9,6 +9,7 @@ const PAGES = [
   { href: "/demo/goals", key: "goals" },
   { href: "/demo/training", key: "training" },
   { href: "/demo/profile", key: "profile" },
+  { href: "/demo/upload", key: "upload" },
 ] as const;
 
 /** Moves between the demo versions of the app's sections. */

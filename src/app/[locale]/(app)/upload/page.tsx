@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { getGarminStatus } from "@/features/activities/data";
 import { getCurrentUser } from "@/features/auth/current-user";
+import { ConnectGarminButton } from "@/features/garmin/components/connect-garmin-button";
+import { DataFlowInfo } from "@/features/guide/components/data-flow-info";
 import { getPreferences } from "@/features/profile/data";
 import { ManualWorkout } from "@/features/uploads/components/manual-workout";
 import { RemoveUploads } from "@/features/uploads/components/remove-uploads";
 import { UploadFiles } from "@/features/uploads/components/upload-files";
+import {
+  NewWorkouts,
+  UploadHistory,
+} from "@/features/uploads/components/upload-history";
 import { countUploads } from "@/features/uploads/store";
-import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Upload");
@@ -15,8 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Upload workouts (UI_SPEC §8, CON-10, CON-11): a data export or single files, or one workout typed in by
- * hand. The same workout from several sources is shown once (CON-9).
+ * Upload workouts (UI_SPEC §8, CON-10, CON-11, DATA-3): how to order the Strava or Garmin export, the
+ * drop zone, then connect Garmin Connect for new workouts; or one workout typed in by hand. The same
+ * workout from several sources is shown once (CON-9).
  */
 export default function UploadPage() {
   return (
@@ -38,12 +45,13 @@ async function UploadContent() {
   const t = await getTranslations("Upload");
   const user = await getCurrentUser();
   const locale = (await getLocale()) as "en" | "da";
-  const [{ units, timeZone }, count] = await Promise.all([
+  const [{ units, timeZone }, count, garmin] = await Promise.all([
     getPreferences(user, locale),
     countUploads(user.id).catch((error) => {
       console.error("[uploads] count unavailable", error);
       return 0;
     }),
+    getGarminStatus(user.id),
   ]);
 
   return (
@@ -53,28 +61,12 @@ async function UploadContent() {
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
       </div>
 
-      <section className="flex flex-col gap-4 rounded-2xl border bg-card p-6">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-semibold">{t("files.title")}</h2>
-          <p className="text-sm text-muted-foreground">{t("files.text")}</p>
-        </div>
-        <UploadFiles timeZone={timeZone} />
-        <details className="text-sm">
-          <summary className="cursor-pointer font-medium">
-            {t("where.title")}
-          </summary>
-          <ul className="mt-2 flex list-disc flex-col gap-2 pl-5 text-muted-foreground">
-            <li>{t("where.strava")}</li>
-            <li>
-              {t("where.garmin")}{" "}
-              <Link href="/guide" className="underline underline-offset-4">
-                {t("where.garminGuide")}
-              </Link>
-            </li>
-            <li>{t("where.single")}</li>
-          </ul>
-        </details>
-      </section>
+      <DataFlowInfo />
+      <UploadHistory dropZone={<UploadFiles timeZone={timeZone} />} />
+      <NewWorkouts
+        connected={garmin.connected}
+        connect={<ConnectGarminButton next="/upload" />}
+      />
 
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-6">
         <div className="flex flex-col gap-1">

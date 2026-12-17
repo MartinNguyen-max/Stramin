@@ -9,6 +9,7 @@ import { getCurrentUser } from "@/features/auth/current-user";
 import { ConnectGarminButton } from "@/features/garmin/components/connect-garmin-button";
 import { GarminNotice } from "@/features/garmin/components/garmin-notice";
 import { GarminSettings } from "@/features/garmin/components/garmin-settings";
+import { DataFlowInfo } from "@/features/guide/components/data-flow-info";
 import { SettingsForm } from "@/features/profile/components/settings-form";
 import { getOrCreateProfile } from "@/features/profile/data";
 import type { Settings } from "@/features/profile/schemas";
@@ -47,6 +48,7 @@ async function SettingsContent({
 }) {
   const t = await getTranslations("Settings");
   const tApp = await getTranslations("App");
+  const tFlow = await getTranslations("DataFlow");
   const user = await getCurrentUser();
   const locale = (await getLocale()) as Settings["locale"];
 
@@ -88,6 +90,17 @@ async function SettingsContent({
 
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-6">
         <h2 className="font-semibold">{t("connections.title")}</h2>
+        {/* Where the data comes from (DATA-5), and the steps (DATA-4). */}
+        <p className="text-sm text-muted-foreground">
+          {t("connections.sources")}{" "}
+          <Link
+            href="/guide"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            {tFlow("guideLink")}
+          </Link>
+        </p>
+        <DataFlowInfo />
         <ul className="flex flex-col gap-3 text-sm">
           <li className="flex flex-col gap-2">
             <span className="font-medium">Strava</span>

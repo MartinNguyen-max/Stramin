@@ -11,7 +11,7 @@
   "Landing": {
     "hero": {
       "title": "Your training, finally clear.",
-      "subtitle": "Connect Strava and see your swim, bike, run and strength training the way it should be shown: a clear calendar, weekly totals, your best efforts and goals. Free, and only for your eyes.",
+      "subtitle": "Upload your Strava or Garmin history and see your swim, bike, run and strength training the way it should be shown: a clear calendar, weekly totals, your best efforts and goals. Free, and only for your eyes.",
       "signup": "Sign up free",
       "login": "Log in",
       "demo": "See the demo"
@@ -60,11 +60,16 @@
         "title": "Your progress",
         "text": "You now, compared with you a few months ago."
       }
+    },
+    "sources": {
+      "title": "Compatible with Strava and Garmin Connect™",
+      "text": "Upload your history once, connect Garmin Connect for new workouts. Free, and your data stays yours.",
+      "button": "How it works"
     }
   },
   "Footer": {
     "privacy": "Privacy policy",
-    "guide": "Import your Garmin history",
+    "guide": "How Stramin gets your data",
     "promise": "Free to use. Your data is only for you: never shared, sold or used for ads.",
     "disclaimer": "Stramin is an independent project and is not affiliated with, endorsed by or sponsored by Garmin or Strava."
   },
@@ -72,32 +77,118 @@
     "title": "Privacy policy"
   },
   "Guide": {
-    "title": "Import your Garmin history",
-    "intro": "Garmin only sends new activities to Stramin. To see your full history, download a copy of your data from Garmin once and upload it to Stramin.",
-    "openLink": "Open Garmin data management",
-    "steps": {
-      "open": {
-        "title": "Open your Garmin account",
-        "text": "Log in to your Garmin account and go to data management."
-      },
-      "request": {
-        "title": "Request your data",
-        "text": "Click \"Export Your Data\" and then \"Request Data Export\"."
-      },
-      "wait": {
-        "title": "Wait for the email",
-        "text": "Garmin sends you an email with a download link. It usually takes about 48 hours, but can take up to 30 days."
-      },
-      "download": {
-        "title": "Download the file",
-        "text": "Open the link in the email and download the ZIP file. Don't unzip it."
+    "title": "How Stramin gets your data",
+    "intro": "Upload your history once (Strava or Garmin export), connect Garmin Connect for new workouts. Free, and your data stays yours.",
+    "overview": {
+      "order": {
+        "title": "Order your history",
+        "text": "Order a copy of your data from Strava or Garmin. It's free and takes one click."
       },
       "upload": {
-        "title": "Upload it to Stramin",
-        "text": "Upload the whole ZIP file on Stramin's Upload page (Settings → Upload workouts)."
+        "title": "Upload the ZIP",
+        "text": "Drag the ZIP file into Stramin's Upload page. Don't unzip it."
+      },
+      "connect": {
+        "title": "Connect Garmin Connect",
+        "text": "New workouts then arrive by themselves after your watch syncs."
+      },
+      "result": {
+        "title": "Your calendar fills up",
+        "text": "All your training in one place, with weekly totals, best efforts and goals."
       }
     },
-    "note": "You only need to do this once. After that, new activities arrive automatically through the Garmin connection."
+    "signup": "Sign up free",
+    "openUpload": "Go to Upload",
+    "strava": {
+      "title": "From Strava",
+      "summary": "Order your archive, wait for the email, upload the ZIP.",
+      "open": "Order your archive at Strava",
+      "steps": {
+        "order": {
+          "title": "Order your archive",
+          "text": "Log in on strava.com and go to Settings → My Account → Download or delete your account. Click \"Request your archive\"."
+        },
+        "email": {
+          "title": "Wait for the email",
+          "text": "Strava emails you a download link, usually within a few hours."
+        },
+        "upload": {
+          "title": "Upload the ZIP",
+          "text": "Download the ZIP file and drag it into Stramin's Upload page. Don't unzip it."
+        }
+      }
+    },
+    "garmin": {
+      "title": "From Garmin",
+      "summary": "Order your export, wait for the email, upload the ZIP.",
+      "open": "Order your export at Garmin",
+      "steps": {
+        "order": {
+          "title": "Order your export",
+          "text": "Log in to your Garmin account and go to data management → Export your data. Click \"Request data export\"."
+        },
+        "email": {
+          "title": "Wait for the email",
+          "text": "Garmin emails you a download link. It usually takes about 48 hours, but can take up to 30 days."
+        },
+        "upload": {
+          "title": "Upload the ZIP",
+          "text": "Download the ZIP file and drag it into Stramin's Upload page. Don't unzip it."
+        }
+      }
+    },
+    "why": {
+      "title": "Why is it done this way?",
+      "summary": "Strava's rules for apps, in plain words.",
+      "sevenDays": "Apps may keep data they fetch from Strava for at most 7 days. Stramin would have to fetch your whole history again every week, and it would disappear as soon as that stopped.",
+      "noArchive": "Strava has no way for an app to fetch your archive. You can only order it on strava.com, and the link comes by email.",
+      "subscription": "An app's Strava connection only works while its developer pays for a Strava subscription.",
+      "cap": "A Strava app may have at most 10 users, unless Strava approves more, and that isn't guaranteed.",
+      "conclusion": "Your own export is yours to keep. When you upload it, Stramin keeps your history for as long as you want, and Garmin Connect sends the new workouts. It's the legal way that lasts, not a shortcut we missed."
+    }
+  },
+  "DataFlow": {
+    "message": "Upload your history once, connect Garmin Connect for new workouts.",
+    "showHow": "Show how",
+    "hide": "Hide",
+    "guideLink": "How it works",
+    "fullGuide": "Read the full guide",
+    "previous": "Previous step",
+    "next": "Next step",
+    "stepOf": "Step {step} of {total}",
+    "steps": {
+      "order": "Order a copy of your data from Strava or Garmin. It's free.",
+      "email": "You get an email with a ZIP file, usually within a few hours.",
+      "upload": "Drag the ZIP into Stramin's Upload page. Don't unzip it.",
+      "connect": "Connect Garmin Connect, and new workouts arrive by themselves.",
+      "calendar": "Done: all your training is in your calendar."
+    },
+    "images": {
+      "strava-order": "Drawing of Strava's account page with the button Request your archive",
+      "garmin-order": "Drawing of Garmin's data management page with the button Request data export",
+      "email": "Drawing of an email with a download link for your data",
+      "upload": "Stramin's Upload page with the drop zone for the ZIP file",
+      "connect": "Stramin's Upload page with the button Connect to Garmin Connect",
+      "calendar": "Stramin's training calendar filled with workouts"
+    },
+    "upload": {
+      "strava": {
+        "title": "From Strava",
+        "order": "Order your archive at Strava",
+        "wait": "You get an email within a few hours – drag the ZIP in here."
+      },
+      "garmin": {
+        "title": "From Garmin",
+        "order": "Order your export at Garmin",
+        "wait": "You get an email, usually within 48 hours – drag the ZIP in here."
+      },
+      "connect": {
+        "title": "New workouts",
+        "text": "Connect Garmin Connect, and new workouts arrive by themselves after your watch syncs.",
+        "connected": "Garmin Connect is connected. New workouts arrive by themselves."
+      },
+      "historyTitle": "Upload your history"
+    }
   },
   "Auth": {
     "email": "Email",
@@ -168,9 +259,8 @@
     "title": "Home",
     "greeting": "Welcome, {name}",
     "connect": {
-      "title": "Connect your training data",
-      "text": "Connect Garmin, and new workouts arrive by themselves. Older workouts, for example your Strava history, can be uploaded from a data export.",
-      "upload": "Upload workouts"
+      "title": "Get your training into Stramin",
+      "upload": "Upload your history"
     },
     "loading": "Fetching your training…",
     "unavailable": "Your training couldn't be loaded right now. Reload the page to try again."
@@ -210,6 +300,7 @@
     },
     "connections": {
       "title": "Connections",
+      "sources": "Your workouts come from your uploaded history (a Strava or Garmin export), the Garmin Connect connection for new workouts, and files you upload.",
       "garminText": "New workouts arrive by themselves after your watch syncs with Garmin Connect.",
       "uploadTitle": "Upload",
       "uploadText": "Older workouts from a Strava or Garmin data export, single files, or a workout typed in by hand.",
@@ -937,7 +1028,7 @@
   "Onboarding": {
     "welcome": {
       "title": "Welcome to Stramin, {name}",
-      "text": "Connect Strava and your swim, bike, run and strength training shows up here. The first import takes a minute."
+      "text": "Upload your history once (Strava or Garmin export) and connect Garmin Connect for new workouts. Your swim, bike, run and strength training then shows up here."
     },
     "calendar": {
       "title": "Your training calendar",
@@ -957,7 +1048,7 @@
     "progress": "Step {step} of {total}"
   },
   "Garmin": {
-    "connect": "Connect Garmin",
+    "connect": "Connect to Garmin Connect",
     "connected": "Connected",
     "lastWorkout": "Last workout received {time}",
     "waiting": "Waiting for your next workout",
@@ -983,9 +1074,8 @@
   },
   "Upload": {
     "title": "Upload workouts",
-    "intro": "Add workouts from before Garmin was connected, or workouts that aren't anywhere else. The same workout from Strava, Garmin and your files is shown only once.",
+    "intro": "Upload your history once. The same workout from Strava, Garmin and your files is shown only once.",
     "files": {
-      "title": "Upload files",
       "text": "Strava's or Garmin's data export (the whole ZIP), or single workout files. The files are read in your browser: only the summary of each workout (sport, time, distance, power) is sent to Stramin, never your GPS tracks.",
       "choose": "Choose files or drop them here",
       "types": "ZIP export, .fit, .gpx or .tcx",
@@ -999,10 +1089,7 @@
       "more": "Upload more"
     },
     "where": {
-      "title": "Where do I get my data?",
-      "strava": "Strava: strava.com → Settings → My Account → Download or delete your account → Request your archive. Strava emails a ZIP: upload it here without unzipping.",
-      "garmin": "Garmin: request a data export from your Garmin account and upload the ZIP.",
-      "garminGuide": "Step-by-step guide",
+      "title": "Single workouts and more help",
       "single": "A single workout: in Garmin Connect or Strava, open the workout and choose Export original (.fit) or Export GPX/TCX."
     },
     "success": {

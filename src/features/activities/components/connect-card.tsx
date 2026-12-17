@@ -1,25 +1,26 @@
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import { ConnectGarminButton } from "@/features/garmin/components/connect-garmin-button";
+import { DataFlowInfo } from "@/features/guide/components/data-flow-info";
 import { ConnectStravaButton } from "@/features/strava/components/connect-strava-button";
 import { Link } from "@/i18n/navigation";
 
-/** Shown instead of the calendar when there is no training data yet: connect Garmin or Strava, or upload. */
+/**
+ * Shown instead of the calendar when there is no training data yet (DATA-4): the info box with the
+ * steps, then Upload your history (first, the default way in), Connect Garmin Connect and Strava.
+ */
 export function ConnectCard({ next = "/home" }: { next?: string }) {
   const t = useTranslations("Home");
   return (
-    <section className="flex flex-col items-start gap-4 rounded-2xl border bg-card p-6">
+    <section className="flex flex-col gap-4 rounded-2xl border bg-card p-6">
       <h2 className="text-lg font-semibold">{t("connect.title")}</h2>
-      <p className="text-sm text-muted-foreground">{t("connect.text")}</p>
+      <DataFlowInfo className="bg-background" />
       <div className="flex flex-wrap gap-3">
-        <ConnectGarminButton next={next} />
-        <ConnectStravaButton next={next} />
-        <Link
-          href="/upload"
-          className={buttonVariants({ variant: "outline", size: "lg" })}
-        >
+        <Link href="/upload" className={buttonVariants({ size: "lg" })}>
           {t("connect.upload")}
         </Link>
+        <ConnectGarminButton next={next} />
+        <ConnectStravaButton next={next} />
       </div>
     </section>
   );

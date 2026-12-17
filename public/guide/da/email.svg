@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title>E-mail med et downloadlink til dine data</title>
+<rect width="800" height="500" fill="#FFFFFF"/>
+<rect x="24" y="20" width="752" height="460" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+<rect x="24" y="20" width="200" height="460" rx="14" fill="#F3F4F6"/>
+<rect x="210" y="20" width="14" height="460" fill="#F3F4F6"/>
+<rect x="44" y="52" width="160" height="56" rx="10" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="56" y="66" width="90" height="8" rx="4" fill="#14141A"/>
+<rect x="56" y="84" width="130" height="8" rx="4" fill="#9CA3AF"/>
+<rect x="56" y="136" width="120" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="56" y="162" width="100" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="56" y="188" width="130" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="56" y="214" width="90" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="56" y="240" width="110" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="56" y="266" width="120" height="8" rx="4" fill="#E5E7EB"/>
+<circle cx="270" cy="76" r="20" fill="#F3F4F6"/>
+<path d="M258 68h24v16h-24z M258 68l12 9l12 -9" fill="none" stroke="#6B7280" stroke-width="2" stroke-linejoin="round"/>
+<text x="304" y="72" font-size="15" font-weight="600" fill="#14141A">Strava eller Garmin</text>
+<text x="304" y="92" font-size="13" fill="#6B7280">Dine data er klar til download</text>
+<text x="254" y="148" font-size="22" font-weight="700" fill="#14141A">Dine data er klar til download</text>
+<rect x="254" y="172" width="460" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="254" y="190" width="420" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="254" y="208" width="300" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="254" y="236" width="220" height="56" rx="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+<path d="M270 248h18l8 8v24h-26z" fill="#F3F4F6" stroke="#6B7280" stroke-width="2" stroke-linejoin="round"/>
+<text x="279" y="276" font-size="9" font-weight="700" fill="#6B7280">ZIP</text>
+<text x="308" y="270" font-size="15" font-weight="600" fill="#14141A">export.zip</text>
+<rect x="248" y="314" width="192" height="56" rx="14" fill="none" stroke="#3DDC84" stroke-width="4"/>
+<rect x="254" y="320" width="180" height="44" rx="9" fill="#14141A"/>
+<text x="344" y="348" font-size="16" font-weight="600" fill="#FFFFFF" text-anchor="middle">Download</text>
+<path d="M416 350 l0 30 l8 -8 l6 13 l6 -3 l-6 -12 l11 0 z" fill="#FFFFFF" stroke="#14141A" stroke-width="2" stroke-linejoin="round"/>
+<rect x="254" y="420" width="380" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="254" y="438" width="280" height="8" rx="4" fill="#E5E7EB"/>
+</svg>
