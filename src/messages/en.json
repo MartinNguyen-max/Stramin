@@ -306,6 +306,25 @@
       "uploadText": "Older workouts from a Strava or Garmin data export, single files, or a workout typed in by hand.",
       "uploadLink": "Upload workouts"
     },
+    "sources": {
+      "title": "Workouts from several sources",
+      "text": "When the same workout comes from both Strava and Garmin, Stramin shows it once. You decide what's shown. What one copy lacks (e.g. power) is still taken from the other.",
+      "data": {
+        "label": "Data",
+        "hint": "Time, distance, pace and power"
+      },
+      "name": {
+        "label": "Name",
+        "hint": "e.g. \"Kick intervals\" or \"Aarhus Running\""
+      },
+      "source": {
+        "garmin": "Garmin",
+        "strava": "Strava"
+      },
+      "saving": "Saving…",
+      "saved": "Saved",
+      "error": "That didn't work. Please try again."
+    },
     "account": {
       "title": "Account",
       "email": "Email"

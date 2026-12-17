@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { type DedupeFields, dedupeActivities, isSameWorkout } from "./dedupe";
+import {
+  type DedupeFields,
+  dedupeActivities,
+  isSameWorkout,
+  sourceRank,
+} from "./dedupe";
 
 const start = Date.parse("2026-11-02T06:15:00Z");
 
@@ -108,6 +113,51 @@ describe("duplicate detection", () => {
     ];
     expect(dedupeActivities(list).map((item) => item.id)).toEqual([
       "upload:strava:2",
+    ]);
+  });
+
+  it("follows the user's choice of data and name (SET-8)", () => {
+    const list = [
+      activity({
+        id: "upload:strava:21320829705",
+        name: "Løb om eftermiddagen",
+        elapsedSeconds: 5978,
+      }),
+      activity({ id: "garmin:25373711942", name: "Aarhus Løb" }),
+    ];
+    // Default: Garmin's data, Strava's name.
+    expect(dedupeActivities(list)).toEqual([
+      { ...list[1], name: "Løb om eftermiddagen" },
+    ]);
+    // Strava's data and Garmin's name.
+    expect(
+      dedupeActivities(list, undefined, { data: "strava", names: "garmin" }),
+    ).toEqual([{ ...list[0], name: "Aarhus Løb" }]);
+    // Garmin for both.
+    expect(
+      dedupeActivities(list, undefined, { data: "garmin", names: "garmin" }),
+    ).toEqual([list[1]]);
+  });
+
+  it("ranks sources by the user's choice, typed-in workouts last", () => {
+    const ids = [
+      "garmin:1",
+      "upload:garmin:2",
+      "upload:file:3",
+      "4",
+      "upload:strava:5",
+      "upload:manual:6",
+    ];
+    const order = (prefer: "garmin" | "strava") =>
+      [...ids].sort((a, b) => sourceRank(b, prefer) - sourceRank(a, prefer));
+    expect(order("garmin")).toEqual(ids);
+    expect(order("strava")).toEqual([
+      "4",
+      "upload:strava:5",
+      "garmin:1",
+      "upload:garmin:2",
+      "upload:file:3",
+      "upload:manual:6",
     ]);
   });
 

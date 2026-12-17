@@ -306,6 +306,25 @@
       "uploadText": "Ældre træninger fra en Strava- eller Garmin-dataeksport, enkelte filer eller en træning, du skriver ind selv.",
       "uploadLink": "Upload træninger"
     },
+    "sources": {
+      "title": "Træninger fra flere kilder",
+      "text": "Når den samme træning kommer fra både Strava og Garmin, viser Stramin den én gang. Du bestemmer, hvad der vises. Det, den ene kopi mangler (fx watt), hentes stadig fra den anden.",
+      "data": {
+        "label": "Data",
+        "hint": "Tid, distance, tempo og watt"
+      },
+      "name": {
+        "label": "Navn",
+        "hint": "fx \"Kick intervaller\" eller \"Aarhus Løb\""
+      },
+      "source": {
+        "garmin": "Garmin",
+        "strava": "Strava"
+      },
+      "saving": "Gemmer…",
+      "saved": "Gemt",
+      "error": "Det virkede ikke. Prøv igen."
+    },
     "account": {
       "title": "Konto",
       "email": "E-mail"

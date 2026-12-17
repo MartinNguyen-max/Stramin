@@ -5,10 +5,14 @@ import { getGarminConnection } from "@/features/garmin/connection";
 import { getStravaConnection } from "@/features/strava/connection";
 import type { EffortActivity } from "@/lib/analytics/best-efforts";
 import type { CalendarActivity } from "@/lib/analytics/calendar";
-import { dedupeActivities } from "@/lib/analytics/dedupe";
+import {
+  DEFAULT_SOURCES,
+  dedupeActivities,
+  type SourcePreferences,
+} from "@/lib/analytics/dedupe";
 import { addDays } from "@/lib/dates";
 import { withRls } from "@/lib/db/rls";
-import { activities, type ConnectionRow } from "@/lib/db/schema";
+import { activities, type ConnectionRow, profiles } from "@/lib/db/schema";
 import { activityRef } from "./activity-url";
 
 /** Days before and after a range that are read too, so a duplicate just outside it is still found. */
@@ -35,9 +39,34 @@ type BaseRow = Omit<CalendarActivity, "id"> & {
   elapsedSeconds: number;
 };
 
-/** Gives each row its app id and start in ms, hides duplicates (CON-9) and sorts by local start. */
+/**
+ * The user's choice for workouts from both Strava and Garmin (SET-8). Once per request; the defaults when
+ * the profile can't be read, so the calendar still shows.
+ */
+export const getSourcePreferences = cache(
+  async (user: CurrentUser): Promise<SourcePreferences> => {
+    try {
+      const [row] = await withRls(user.claims, (tx) =>
+        tx
+          .select({
+            data: profiles.dataSource,
+            names: profiles.nameSource,
+          })
+          .from(profiles)
+          .where(eq(profiles.userId, user.id)),
+      );
+      return row ?? DEFAULT_SOURCES;
+    } catch (error) {
+      console.error("[activities] source choice unavailable", error);
+      return DEFAULT_SOURCES;
+    }
+  },
+);
+
+/** Gives each row its app id and start in ms, hides duplicates (CON-9, SET-8) and sorts by local start. */
 function dedupeRows<T extends BaseRow>(
   rows: T[],
+  sources: SourcePreferences,
   merge?: (
     kept: T & { id: string; startMs: number },
     others: (T & { id: string; startMs: number })[],
@@ -48,7 +77,7 @@ function dedupeRows<T extends BaseRow>(
     id: activityRef(row.provider, row.providerActivityId),
     startMs: row.startTime.getTime(),
   }));
-  return dedupeActivities(list, merge).sort((a, b) =>
+  return dedupeActivities(list, merge, sources).sort((a, b) =>
     a.startLocal.localeCompare(b.startLocal),
   );
 }
@@ -62,6 +91,7 @@ export async function loadActivities(
   user: CurrentUser,
   range?: { from: string; to: string },
 ): Promise<CalendarActivity[]> {
+  const sourcesLoading = getSourcePreferences(user);
   const rows = await withRls(user.claims, (tx) =>
     tx
       .select(baseColumns)
@@ -86,7 +116,7 @@ export async function loadActivities(
       .orderBy(asc(activities.startLocal)),
   );
   const end = range ? addDays(range.to, 1) : null;
-  return dedupeRows(rows)
+  return dedupeRows(rows, await sourcesLoading)
     .filter(
       (row) =>
         !range ||
@@ -225,6 +255,7 @@ export type EffortData = {
  */
 export async function loadEffortData(user: CurrentUser): Promise<EffortData> {
   try {
+    const sourcesLoading = getSourcePreferences(user);
     const rows = await withRls(user.claims, (tx) =>
       tx
         .select({
@@ -237,7 +268,7 @@ export async function loadEffortData(user: CurrentUser): Promise<EffortData> {
         .orderBy(asc(activities.startLocal)),
     );
     // A duplicate shown from Garmin keeps Strava's exact best efforts and power, when only Strava had them.
-    const list = dedupeRows(rows, (kept, others) => ({
+    const list = dedupeRows(rows, await sourcesLoading, (kept, others) => ({
       ...kept,
       exactEfforts:
         kept.exactEfforts ??

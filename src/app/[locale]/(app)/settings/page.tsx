@@ -11,6 +11,7 @@ import { GarminNotice } from "@/features/garmin/components/garmin-notice";
 import { GarminSettings } from "@/features/garmin/components/garmin-settings";
 import { DataFlowInfo } from "@/features/guide/components/data-flow-info";
 import { SettingsForm } from "@/features/profile/components/settings-form";
+import { SourceForm } from "@/features/profile/components/source-form";
 import { getOrCreateProfile } from "@/features/profile/data";
 import type { Settings } from "@/features/profile/schemas";
 import { ConnectStravaButton } from "@/features/strava/components/connect-strava-button";
@@ -68,6 +69,8 @@ async function SettingsContent({
     weekStart: profile?.weekStart ?? "monday",
     locale,
     timeZone: profile?.timeZone ?? null,
+    dataSource: profile?.dataSource ?? "garmin",
+    nameSource: profile?.nameSource ?? "strava",
   };
 
   return (
@@ -140,6 +143,30 @@ async function SettingsContent({
             </Link>
           </li>
         </ul>
+      </section>
+
+      {/* Workouts from several sources (SET-8): the user decides whose data and name show. */}
+      <section
+        aria-labelledby="sources"
+        className="flex flex-col gap-4 rounded-2xl border bg-card p-6"
+      >
+        <div className="flex flex-col gap-1">
+          <h2 id="sources" className="font-semibold">
+            {t("sources.title")}
+          </h2>
+          <p className="text-sm text-muted-foreground">{t("sources.text")}</p>
+        </div>
+        {databaseAvailable ? (
+          <SourceForm
+            key={`${initial.dataSource}-${initial.nameSource}`}
+            initial={{
+              dataSource: initial.dataSource,
+              nameSource: initial.nameSource,
+            }}
+          />
+        ) : (
+          <p className="text-sm text-destructive">{t("databaseUnavailable")}</p>
+        )}
       </section>
 
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-6 text-sm">

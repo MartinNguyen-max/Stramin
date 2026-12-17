@@ -1,3 +1,4 @@
+import type { Source } from "../preferences";
 import type { Sport } from "./sports";
 
 /**
@@ -20,18 +21,41 @@ export type DedupeFields = {
   movingSeconds: number;
   elapsedSeconds: number;
   distanceMeters: number;
+  /** Shown from the source the user prefers for names (SET-8). */
+  name?: string;
 };
 
+/** The user's choices for a workout that came from both (SET-8). */
+export type SourcePreferences = { data: Source; names: Source };
+
+export const DEFAULT_SOURCES: SourcePreferences = {
+  data: "garmin",
+  names: "strava",
+};
+
+/** Garmin or Strava (API or their export), or null for other files and typed-in workouts. */
+export function sourceOf(id: string): Source | null {
+  if (id.startsWith("garmin:") || id.startsWith("upload:garmin:")) {
+    return "garmin";
+  }
+  if (/^\d+$/.test(id) || id.startsWith("upload:strava:")) return "strava";
+  return null;
+}
+
 /**
- * Which copy is shown, highest first: Garmin's own data, then Garmin's export, files, Strava, Strava's
- * export and last a workout typed in by hand.
+ * Which copy's data is shown, highest first (SET-8). Preferring Garmin: Garmin's own data, Garmin's export,
+ * files, Strava, Strava's export. Preferring Strava: Strava, Strava's export, Garmin, Garmin's export, files.
+ * A workout typed in by hand is always last.
  */
-export function sourceRank(id: string): number {
-  if (id.startsWith("garmin:")) return 6;
-  if (id.startsWith("upload:garmin:")) return 5;
-  if (id.startsWith("upload:file:")) return 4;
-  if (/^\d+$/.test(id)) return 3;
-  if (id.startsWith("upload:strava:")) return 2;
+export function sourceRank(id: string, prefer: Source = "garmin"): number {
+  const source = sourceOf(id);
+  const exported = id.startsWith("upload:");
+  if (source === prefer) return exported ? 5 : 6;
+  if (id.startsWith("upload:file:")) return prefer === "garmin" ? 4 : 2;
+  if (source !== null) {
+    const base = prefer === "garmin" ? 3 : 4;
+    return exported ? base - 1 : base;
+  }
   return 1;
 }
 
@@ -65,20 +89,26 @@ export function isSameWorkout(a: DedupeFields, b: DedupeFields): boolean {
  * The better source wins; from the same source (e.g. a trainer app and a watch both uploaded to Strava), the
  * copy with the longer distance: the other one often has none.
  */
-function isBetterCopy(a: DedupeFields, b: DedupeFields): boolean {
-  const rank = sourceRank(a.id) - sourceRank(b.id);
+function isBetterCopy(
+  a: DedupeFields,
+  b: DedupeFields,
+  prefer: Source,
+): boolean {
+  const rank = sourceRank(a.id, prefer) - sourceRank(b.id, prefer);
   if (rank !== 0) return rank > 0;
   return a.distanceMeters > b.distanceMeters;
 }
 
 /**
- * Keeps one activity per workout: the one from the best source (`sourceRank`). `merge` can fill in what
- * the kept copy lacks from the others, e.g. Strava's exact best efforts.
+ * Keeps one activity per workout: the one from the best source (`sourceRank`, the user's choice). `merge` can
+ * fill in what the kept copy lacks from the others, e.g. Strava's exact best efforts. The name comes from the
+ * source the user prefers for names.
  * The result is in order of start time.
  */
 export function dedupeActivities<T extends DedupeFields>(
   list: T[],
   merge: (kept: T, others: T[]) => T = (kept) => kept,
+  sources: SourcePreferences = DEFAULT_SOURCES,
 ): T[] {
   const sorted = [...list].sort((a, b) => a.startMs - b.startMs);
   const groups: T[][] = [];
@@ -99,11 +129,18 @@ export function dedupeActivities<T extends DedupeFields>(
   return groups.map((group) => {
     if (group.length === 1) return group[0];
     const kept = group.reduce((best, activity) =>
-      isBetterCopy(activity, best) ? activity : best,
+      isBetterCopy(activity, best, sources.data) ? activity : best,
     );
-    return merge(
+    const merged = merge(
       kept,
       group.filter((activity) => activity !== kept),
     );
+    // The name from the source the user prefers for names, when that copy has one (SET-8).
+    const named = group.find(
+      (activity) => sourceOf(activity.id) === sources.names && activity.name,
+    );
+    return named && sourceOf(kept.id) !== sources.names
+      ? { ...merged, name: named.name }
+      : merged;
   });
 }

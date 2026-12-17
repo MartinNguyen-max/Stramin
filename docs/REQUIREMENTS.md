@@ -154,6 +154,7 @@ A catalog of workouts to get ideas from. The first workouts are placeholders wri
 | SET-5 | Manage connections (connect/disconnect Strava). | Must |
 | SET-6 | **Name** (ACC-5). | Must |
 | SET-7 | **Time zone** (owner feedback 2026-12-05): **Automatic** (default, the device's own time zone) or a chosen zone (e.g. Europe/Copenhagen). "Today" follows it everywhere: the calendar, this week, goals, progress, event countdowns and best-effort dates. | Must |
+| SET-8 | **Workouts from several sources** (owner feedback 2026-12-17): when the same workout comes from both Strava and Garmin (CON-9), the user chooses whose **data** (time, distance, pace, power) shows: Garmin (default) or Strava; and whose **name** shows: Strava (default) or Garmin. What the shown copy lacks (power, best efforts) still comes from the other. | Must |
 
 ## 10. Privacy (PRIV)
 
