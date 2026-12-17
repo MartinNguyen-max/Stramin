@@ -7,7 +7,7 @@ import { ZoneSpinner } from "@/components/brand/zone-spinner";
 import { Button } from "@/components/ui/button";
 import { IMPORT_BATCH } from "@/lib/import/types";
 import { cn } from "@/lib/utils";
-import { finishImport, importActivities } from "../actions";
+import { finishImport, importActivities, startUpload } from "../actions";
 import { readFiles } from "../read-files";
 import { UploadSuccess } from "./upload-success";
 
@@ -51,8 +51,15 @@ export function UploadFiles({ timeZone }: { timeZone: string }) {
     let saved = 0;
     let duplicates = 0;
     setState({ step: "saving", done: 0, total: activities.length });
+    // One upload for all the files dropped in together, so it can be undone as one (CON-12).
+    const started = await startUpload(files.map((file) => file.name));
+    if (started.status === "error") {
+      setState({ step: "error", failed: [] });
+      return;
+    }
     for (let i = 0; i < activities.length; i += IMPORT_BATCH) {
       const result = await importActivities(
+        started.id,
         activities.slice(i, i + IMPORT_BATCH),
       );
       if (result.status === "error") {

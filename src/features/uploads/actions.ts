@@ -10,7 +10,14 @@ import { parseClock } from "@/lib/format";
 import { importBatchSchema } from "@/lib/import/types";
 import { localInZone, utcFromLocal } from "@/lib/local-time";
 import { isValidTimeZone } from "@/lib/time-zone";
-import { deleteUploads, storeUploads } from "./store";
+import {
+  createUpload,
+  deleteUpload,
+  deleteUploads,
+  listUploads,
+  storeUploads,
+  type UploadSummary,
+} from "./store";
 
 const METERS_PER_MILE = 1609.344;
 
@@ -18,20 +25,44 @@ export type ImportResult =
   | { status: "done"; saved: number; duplicates: number }
   | { status: "error"; error: "invalid" | "failed" };
 
+const uploadIdSchema = z.uuid();
+
+/** Starts an upload of files (CON-12): the batches that follow belong to it, so it can be undone as one. */
+export async function startUpload(
+  fileNames: unknown,
+): Promise<{ status: "started"; id: string } | { status: "error" }> {
+  const user = await getCurrentUser();
+  const names = z.array(z.string().max(300)).max(1000).safeParse(fileNames);
+  if (!names.success) return { status: "error" };
+  try {
+    const id = await createUpload(user.id, "files", names.data.join(", "));
+    return { status: "started", id };
+  } catch (error) {
+    console.error("[uploads] could not start", error);
+    return { status: "error" };
+  }
+}
+
 /**
- * Stores a batch of workouts the browser read from uploaded files (CON-10). The browser sends summaries only;
- * they're validated again here.
+ * Stores a batch of workouts the browser read from uploaded files (CON-10), as part of an upload started with
+ * startUpload. The browser sends summaries only; they're validated again here.
  */
-export async function importActivities(batch: unknown): Promise<ImportResult> {
+export async function importActivities(
+  uploadId: unknown,
+  batch: unknown,
+): Promise<ImportResult> {
   const user = await getCurrentUser();
   const parsed = importBatchSchema.safeParse(batch);
-  if (!parsed.success) return { status: "error", error: "invalid" };
+  const upload = uploadIdSchema.safeParse(uploadId);
+  if (!parsed.success || !upload.success) {
+    return { status: "error", error: "invalid" };
+  }
   // Typed-in workouts go through addManualActivity.
   if (parsed.data.some((activity) => activity.source === "manual")) {
     return { status: "error", error: "invalid" };
   }
   try {
-    const result = await storeUploads(user.id, parsed.data);
+    const result = await storeUploads(user.id, upload.data, parsed.data);
     return { status: "done", ...result };
   } catch (error) {
     console.error("[uploads] import failed", error);
@@ -108,7 +139,8 @@ export async function addManualActivity(
 
   const start = utcFromLocal(`${input.date}T${input.time}`, input.timeZone);
   try {
-    const { duplicates } = await storeUploads(user.id, [
+    const uploadId = await createUpload(user.id, "manual", input.name || null);
+    const { duplicates } = await storeUploads(user.id, uploadId, [
       {
         source: "manual",
         sourceId: randomUUID(),
@@ -156,6 +188,42 @@ export async function removeUploads(
     return { status: "done", count };
   } catch (error) {
     console.error("[uploads] delete failed", error);
+    return { status: "error" };
+  }
+}
+
+/** How many uploads a page of the list shows (CON-12). */
+const UPLOADS_PAGE = 6;
+
+/** The next page of the user's uploads, after the upload with id `after`. */
+export async function loadUploads(
+  after: unknown,
+): Promise<{ uploads: UploadSummary[]; more: boolean }> {
+  const user = await getCurrentUser();
+  const cursor = uploadIdSchema.optional().safeParse(after ?? undefined);
+  if (!cursor.success) return { uploads: [], more: false };
+  const rows = await listUploads(user.id, UPLOADS_PAGE + 1, cursor.data);
+  return {
+    uploads: rows.slice(0, UPLOADS_PAGE),
+    more: rows.length > UPLOADS_PAGE,
+  };
+}
+
+export type UndoUploadResult =
+  | { status: "done"; count: number }
+  | { status: "error" };
+
+/** Undoes one upload: removes the workouts that came with it (CON-12). Other uploads stay. */
+export async function undoUpload(id: unknown): Promise<UndoUploadResult> {
+  const user = await getCurrentUser();
+  const parsed = uploadIdSchema.safeParse(id);
+  if (!parsed.success) return { status: "error" };
+  try {
+    const count = await deleteUpload(user.id, parsed.data);
+    refresh();
+    return { status: "done", count };
+  } catch (error) {
+    console.error("[uploads] undo failed", error);
     return { status: "error" };
   }
 }

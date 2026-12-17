@@ -1118,6 +1118,22 @@
         "failed": "Det virkede ikke. Prøv igen."
       }
     },
+    "list": {
+      "title": "Dine uploads",
+      "text": "Har du uploadet noget forkert? Fortryd den upload: kun de træninger, der kom med den, bliver fjernet.",
+      "files": "{count, plural, one {Uploadede # træning} other {Uploadede # træninger}}",
+      "manual": "{count, plural, one {Skrev # træning ind} other {Skrev # træninger ind}}",
+      "earlier": "Tidligere upload",
+      "span": "Træninger fra {first} til {last}",
+      "on": "Træning den {date}",
+      "undo": "Fortryd",
+      "confirm": "Fjern {count, plural, one {# træning} other {# træninger}}",
+      "keep": "Behold",
+      "undoing": "Fjerner…",
+      "failed": "Det virkede ikke. Prøv igen.",
+      "loading": "Henter flere uploads…",
+      "retry": "Hent flere"
+    },
     "remove": {
       "title": "Fjern uploads",
       "text": "{count, plural, one {# uploadet træning.} other {# uploadede træninger.}} Fjerner du dem, slettes alt, du har uploadet eller skrevet ind. Strava- og Garmin-træninger bliver.",

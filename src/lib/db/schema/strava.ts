@@ -16,6 +16,7 @@ import { authenticatedRole, authUid, authUsers } from "drizzle-orm/supabase";
 
 // Relative import: drizzle-kit loads this file outside Next and may not resolve the "@/" alias.
 import { SPORTS } from "../../analytics/sports";
+import { uploads } from "./uploads";
 
 /** Where an activity came from: Strava's API, Garmin's API, or an upload (files or typed in, ADR 0014). */
 export const PROVIDERS = ["strava", "garmin", "upload"] as const;
@@ -107,6 +108,10 @@ export const activities = pgTable(
     powerBests: jsonb("power_bests").$type<Record<string, number>>(),
     /** When best_efforts / power_bests were last fetched (also kept within 7 days, ADR 0009). */
     detailsFetchedAt: timestamp("details_fetched_at", { withTimezone: true }),
+    /** For uploads: the upload it came from (CON-12). Undoing the upload deletes it. */
+    uploadId: uuid("upload_id").references(() => uploads.id, {
+      onDelete: "cascade",
+    }),
     /** When the data was last fetched from the provider (rolling 7-day cache, ADR 0009). */
     fetchedAt: timestamp("fetched_at", { withTimezone: true })
       .notNull()
@@ -120,6 +125,7 @@ export const activities = pgTable(
       table.providerActivityId,
     ),
     index("activities_user_start_idx").on(table.userId, table.startLocal),
+    index("activities_upload_idx").on(table.uploadId),
     pgPolicy("activities_select_own", {
       for: "select",
       to: authenticatedRole,

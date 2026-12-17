@@ -1118,6 +1118,22 @@
         "failed": "That didn't work. Please try again."
       }
     },
+    "list": {
+      "title": "Your uploads",
+      "text": "Uploaded something wrong? Undo that upload: only the workouts that came with it are removed.",
+      "files": "{count, plural, one {Uploaded # workout} other {Uploaded # workouts}}",
+      "manual": "{count, plural, one {Typed in # workout} other {Typed in # workouts}}",
+      "earlier": "Earlier upload",
+      "span": "Workouts from {first} to {last}",
+      "on": "Workout on {date}",
+      "undo": "Undo",
+      "confirm": "Remove {count, plural, one {# workout} other {# workouts}}",
+      "keep": "Keep",
+      "undoing": "Removing…",
+      "failed": "That didn't work. Please try again.",
+      "loading": "Loading more uploads…",
+      "retry": "Load more"
+    },
     "remove": {
       "title": "Remove uploads",
       "text": "{count, plural, one {# uploaded workout.} other {# uploaded workouts.}} Removing them deletes everything you uploaded or typed in. Strava and Garmin workouts stay.",

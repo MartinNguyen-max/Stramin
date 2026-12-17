@@ -75,6 +75,14 @@ The owner's request of 2026-11-10 (Garmin-style calendar, events, profile, goals
 
 ✅ **Done when:** the owner has reviewed the new Home and pages on a preview, and the migrations are applied.
 
+### M3.14 – Your uploads, Danish Strava export *(owner feedback 2026-12-17)*
+The owner's Strava ZIP was refused ("no workouts found") and a re-zipped folder gave workouts named by number.
+- [x] Read Strava's `activities.csv` in Danish (headers, dates, types) and other languages by column position; a ZIP whose CSV can't be read still reads its workout files
+- [x] Workout files named only by a number get the sport type as name
+- [x] `uploads` table + `activities.upload_id`; earlier uploads grouped by when they were saved (migration applied to the cloud database)
+- [x] Upload page: "Your uploads" list with Undo per upload, lazy loading; "Remove all uploads" stays (CON-12)
+- [ ] Owner: upload `export_…zip` again as it came from Strava, check the calendar
+
 ### M3.13 – Make the data flow easy *(work mode, 2026-12-17, [data-sources-2026-12.md](research/data-sources-2026-12.md))*
 The default way in: upload your history once (Strava or Garmin export), connect Garmin Connect for new workouts.
 - [x] Docs: research note, DATA-1..6, UI spec §9
