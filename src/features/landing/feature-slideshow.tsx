@@ -1,14 +1,13 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import {
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+  CarouselArrow,
+  CarouselDots,
+  SNAP_TRACK,
+  useSnapCarousel,
+} from "@/components/ui/snap-carousel";
 import { cn } from "@/lib/utils";
 
 export type FeatureSlide = {
@@ -29,44 +28,12 @@ const PHONE_WIDTH = 400;
 
 /**
  * The landing page's features as a slideshow (owner feedback 2026-12-05): swipe sideways on a phone,
- * arrows and dots on a PC. Native scroll snapping, no library. Each slide is a small picture of the
+ * arrows and dots on a PC (`useSnapCarousel`, shared with the guide's steps). Each slide is a small picture of the
  * real app (in the page's language) and one short line.
  */
 export function FeatureSlideshow({ slides }: { slides: FeatureSlide[] }) {
   const t = useTranslations("Landing.features");
-  const track = useRef<HTMLUListElement>(null);
-  const [active, setActive] = useState(0);
-
-  // The slide nearest the track's left edge counts as the current one.
-  useEffect(() => {
-    const element = track.current;
-    if (!element) return;
-    const update = () => {
-      const items = [...element.children] as HTMLElement[];
-      const left = element.scrollLeft;
-      let best = 0;
-      items.forEach((item, index) => {
-        const distance = Math.abs(item.offsetLeft - element.offsetLeft - left);
-        const bestDistance = Math.abs(
-          items[best].offsetLeft - element.offsetLeft - left,
-        );
-        if (distance < bestDistance) best = index;
-      });
-      setActive(best);
-    };
-    element.addEventListener("scroll", update, { passive: true });
-    return () => element.removeEventListener("scroll", update);
-  }, []);
-
-  const go = (index: number) => {
-    const element = track.current;
-    const item = element?.children[index] as HTMLElement | undefined;
-    if (!element || !item) return;
-    element.scrollTo({
-      left: item.offsetLeft - element.offsetLeft,
-      behavior: "smooth",
-    });
-  };
+  const { track, active, go } = useSnapCarousel();
   const last = slides.length - 1;
 
   return (
@@ -76,26 +43,27 @@ export function FeatureSlideshow({ slides }: { slides: FeatureSlide[] }) {
           {t("title")}
         </h2>
         <div className="hidden gap-2 md:flex">
-          <ArrowButton
+          <CarouselArrow
+            direction="previous"
             label={t("previous")}
             disabled={active === 0}
             onClick={() => go(active - 1)}
-          >
-            <ChevronLeft className="size-5" />
-          </ArrowButton>
-          <ArrowButton
+          />
+          <CarouselArrow
+            direction="next"
             label={t("next")}
             disabled={active === last}
             onClick={() => go(active + 1)}
-          >
-            <ChevronRight className="size-5" />
-          </ArrowButton>
+          />
         </div>
       </div>
 
       <ul
         ref={track}
-        className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          SNAP_TRACK,
+          "-mx-4 gap-4 scroll-px-4 px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6",
+        )}
       >
         {slides.map((slide, index) => (
           <li
@@ -117,48 +85,12 @@ export function FeatureSlideshow({ slides }: { slides: FeatureSlide[] }) {
         ))}
       </ul>
 
-      <div className="flex justify-center gap-1.5">
-        {slides.map((slide, index) => (
-          <button
-            key={slide.id}
-            type="button"
-            aria-label={slide.title}
-            aria-current={index === active}
-            onClick={() => go(index)}
-            className={cn(
-              "h-1.5 rounded-full transition-all",
-              index === active
-                ? "w-5 bg-foreground"
-                : "w-1.5 bg-foreground/25 hover:bg-foreground/50",
-            )}
-          />
-        ))}
-      </div>
+      <CarouselDots
+        labels={slides.map((slide) => slide.title)}
+        active={active}
+        onSelect={go}
+      />
     </section>
-  );
-}
-
-function ArrowButton({
-  label,
-  disabled,
-  onClick,
-  children,
-}: {
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="grid size-9 place-items-center rounded-full border bg-background transition-colors hover:bg-muted disabled:opacity-40"
-    >
-      {children}
-    </button>
   );
 }
 
