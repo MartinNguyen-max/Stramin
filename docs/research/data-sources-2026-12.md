@@ -18,6 +18,7 @@
 - A Strava **account export** (ZIP) is the user's own data, which they are entitled to under GDPR. When the user uploads it to Stramin, it is user-provided content, not API data, so the API terms do not apply.
 - GDPR still applies to Stramin: privacy policy for uploads, "Remove all uploads", account deletion (already built in M3.12).
 - The export is free and needs no Strava subscription: strava.com → Settings → My Account → Download or delete your account → Request archive.
+- **The export is in the account's language** (found 2026-12-17 with the owner's archive): a Danish account gets "Aktivitets-id", "16. dec. 2026, 17.05.34" and "Virtuel cykeltur". The dates are still UTC, and the columns are in the same order as in English (104 columns). About 1 in 10 workouts has no file in `activities/` (strength, typed-in workouts), so `activities.csv` is the only complete list. Stramin reads English and Danish by header name, any other language by column position (CON-12).
 
 ## The three ways to use Stramin
 

@@ -46,7 +46,10 @@ async function gunzip(data: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/** One workout file's bytes → its activities. The file name becomes the name when the file has none. */
+/**
+ * One workout file's bytes → its activities. The file name becomes the name when the file has none, unless
+ * it's only a number (Strava's and Garmin's files are named by id): then the sport type is shown instead.
+ */
 async function readWorkoutFile(
   name: string,
   bytes: Uint8Array,
@@ -71,7 +74,7 @@ async function readWorkoutFile(
   }
   return list.map((activity) => ({
     ...activity,
-    name: activity.name || baseName(name),
+    name: activity.name || (/^\d+$/.test(baseName(name)) ? "" : baseName(name)),
   }));
 }
 
@@ -99,12 +102,17 @@ async function readZip(
     );
     if (stravaCsv) {
       onProgress(stravaCsv.filename);
-      const csv = await stravaCsv.getData(new TextWriter());
-      const { activities, skipped } = parseStravaExport(csv, timeZone);
-      return {
-        activities,
-        failed: skipped > 0 ? [`activities.csv (${skipped})`] : [],
-      };
+      try {
+        const csv = await stravaCsv.getData(new TextWriter());
+        const { activities, skipped } = parseStravaExport(csv, timeZone);
+        return {
+          activities,
+          failed: skipped > 0 ? [`activities.csv (${skipped})`] : [],
+        };
+      } catch (error) {
+        // Not readable (an unknown layout): the workout files in the ZIP still are.
+        console.warn("[uploads] could not read activities.csv", error);
+      }
     }
 
     // Garmin's export: one or more summarizedActivities.json files.

@@ -61,6 +61,116 @@ describe("Strava export", () => {
     }
   });
 
+  it("reads Danish and numeric dates as UTC", () => {
+    expect(parseStravaDate("16. dec. 2026, 17.05.34")?.toISOString()).toBe(
+      "2026-12-16T17:05:34.000Z",
+    );
+    expect(parseStravaDate("2. maj 2026, 06.15.00")?.toISOString()).toBe(
+      "2026-05-02T06:15:00.000Z",
+    );
+    expect(parseStravaDate("02.11.2026 06:15:00")?.toISOString()).toBe(
+      "2026-11-02T06:15:00.000Z",
+    );
+    expect(parseStravaDate("32. foo 2026, 06.15.00")).toBeNull();
+  });
+
+  // Strava writes activities.csv in the account's language, always in the same column order.
+  const DANISH_HEADER = [
+    "Aktivitets-id",
+    "Aktivitetsdato",
+    "Aktivitetsnavn",
+    "Aktivitetstype",
+    "Beskrivelse af aktiviteten",
+    "Varighed",
+    "Distance",
+    ...Array.from({ length: 8 }, (_, i) => `x${i}`),
+    "Varighed",
+    "Tid i bevægelse",
+    "Distance",
+    "Maks. hastighed",
+    "Gennemsnitlig hastighed",
+    "Samlet stigning",
+    ...Array.from({ length: 12 }, (_, i) => `y${i}`),
+    "Gennemsnitlig watt",
+    ...Array.from({ length: 12 }, (_, i) => `z${i}`),
+    "Vægtet gennemsnitseffekt",
+    "Tag",
+  ];
+  function row(cells: Record<number, string>): string {
+    return DANISH_HEADER.map((_, i) => cells[i] ?? "").join(",");
+  }
+  const danishRows = [
+    row({
+      0: "21369024430",
+      1: '"16. dec. 2026, 17.05.34"',
+      2: "Kick intervaller",
+      3: "Løb",
+      5: "4232",
+      6: '"12,29"',
+      15: "4232.0",
+      16: "3610.0",
+      17: "12296.5",
+      20: "79.0",
+      33: "360.0",
+      46: "361.0",
+      47: "running",
+    }),
+    row({
+      0: "21335786810",
+      1: '"13. dec. 2026, 17.43.30"',
+      2: "MyWhoosh",
+      3: "Virtuel cykeltur",
+      5: "7225",
+      16: "7225.0",
+      17: "54487.1",
+      47: "riding|virtual",
+    }),
+  ];
+
+  it("reads a Danish activities.csv", () => {
+    const csv = [DANISH_HEADER.join(","), ...danishRows].join("\n");
+    const { activities, skipped } = parseStravaExport(csv, ZONE);
+    expect(skipped).toBe(0);
+    expect(activities[0]).toMatchObject({
+      sourceId: "21369024430",
+      name: "Kick intervaller",
+      sport: "run",
+      sportType: "Run",
+      startTime: "2026-12-16T17:05:34.000Z",
+      movingSeconds: 3610,
+      elapsedSeconds: 4232,
+      distanceM: 12296.5,
+      elevationM: 79,
+      avgWatts: 360,
+      weightedAvgWatts: 361,
+    });
+    expect(activities[1]).toMatchObject({
+      sport: "bike",
+      sportType: "Virtual Ride",
+      indoor: true,
+      distanceM: 54487.1,
+    });
+  });
+
+  it("reads another language by column position, and the type from the tags", () => {
+    const header = DANISH_HEADER.map((_, i) => `Spalte ${i}`);
+    header[header.length - 1] = "Tag";
+    const csv = [
+      header.join(","),
+      ...danishRows.map((line) =>
+        line.replace("Virtuel cykeltur", "Virtuelle Radfahrt"),
+      ),
+    ].join("\n");
+    const { activities } = parseStravaExport(csv, ZONE);
+    expect(activities).toHaveLength(2);
+    expect(activities[0]).toMatchObject({ sport: "run", distanceM: 12296.5 });
+    expect(activities[1]).toMatchObject({
+      sport: "bike",
+      sportType: "Virtual Ride",
+      indoor: true,
+    });
+  });
+
   it("refuses a file that isn't activities.csv", () => {
     expect(() => parseStravaExport("a,b\n1,2", ZONE)).toThrow();
   });
