@@ -30,9 +30,22 @@ Each requirement has an ID (e.g. `ACC-1`), so the plan, code and tests can refer
 | CON-6 | The data model supports more than one provider per user, so Garmin can be added without a redesign. | Must |
 | CON-7 | A user can connect Garmin. New and edited Garmin activities arrive by themselves (Garmin pushes them); right after connecting, Stramin asks Garmin for the last month where Garmin allows it. Disconnecting ends the registration at Garmin and deletes the Garmin data ([ADR 0014](decisions/0014-garmin-sync-and-uploads.md)). | Must |
 | CON-8 | Strava data is never kept for more than 7 days without being re-fetched ([ADR 0009](decisions/0009-strava-rolling-cache.md)). | Must |
-| CON-10 | **Upload:** the user uploads Strava's or Garmin's data export ZIP, or single workout files (.fit, .gpx, .tcx). The files are read in the browser; only workout summaries are sent. A guide page explains Garmin's export. Uploads stay until the user removes them ([ADR 0014](decisions/0014-garmin-sync-and-uploads.md)). | Must |
+| CON-10 | **Upload:** the user uploads Strava's or Garmin's data export ZIP, or single workout files (.fit, .gpx, .tcx). The files are read in the browser; only workout summaries are sent. A guide page explains both exports (DATA-1). Uploads stay until the user removes them ([ADR 0014](decisions/0014-garmin-sync-and-uploads.md)). | Must |
 | CON-11 | **One workout by hand:** sport, name, date, start time, duration and distance. | Should |
 | CON-9 | **Duplicate detection:** when the same workout arrives from several sources (Strava, Garmin, uploads), it is shown and counted **once**. Two activities match when the start is within 5 minutes, the sport is the same (or one is "other"), and duration and distance differ by at most 15 % (or 3 min / 300 m). Garmin's copy is shown first ([ADR 0014](decisions/0014-garmin-sync-and-uploads.md)). | Must |
+
+## 2b. Getting your data (DATA)
+
+*Added 2026-12-17 ([data-sources-2026-12.md](research/data-sources-2026-12.md)).* The default way in: **upload your history once (Strava or Garmin export), connect Garmin Connect for new workouts.** Every explanation is compact by default and opens for more.
+
+| ID | Requirement | Priority |
+|---|---|---|
+| DATA-1 | **How it works page** (`/guide`): the 3-step flow (order your export → upload the ZIP → connect Garmin Connect), a Strava section (order the archive → email → upload), a Garmin section, and "Why is it done this way?" (Strava's 7-day rule, no archive endpoint, the developer's subscription, the 10-user cap) in plain words. Every step has an image, in Danish and English. | Must |
+| DATA-2 | **Landing page:** a footer link "How Stramin gets your data" → `/guide`, and a short section under the slideshow: "Compatible with Strava and Garmin Connect™", one sentence and a "How it works" button. | Must |
+| DATA-3 | **Upload page step guide:** above the drop zone, Strava ("Order your archive at Strava" opens Strava's export page; "you get an email within a few hours, drag the ZIP in here") and the same for Garmin; then "Connect Garmin Connect" for new workouts. | Must |
+| DATA-4 | **Info box:** one collapsed line with "Show how" on Upload, Settings and the empty Home. Opened, it shows a swipeable step carousel (one image and one sentence per step, dots, swipe on phones, arrows on a PC) that takes little space. | Must |
+| DATA-5 | **Settings:** a short explanation of where the data comes from (Strava export, Garmin connection, uploads), with a link to `/guide`. | Must |
+| DATA-6 | **Brand rules:** mentions of Strava and Garmin follow their brand guidelines ("Compatible with Strava", "Garmin Connect™"), never more prominent than Stramin's own brand. | Must |
 
 ## 3. Sports (SPT)
 

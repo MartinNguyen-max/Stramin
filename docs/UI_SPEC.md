@@ -31,7 +31,7 @@ Landing ── Log in / Sign up ── Connect Garmin / Strava or Upload ── 
 
 | Screen | Content | Req |
 |---|---|---|
-| **Landing** | Sells the app by **showing it** (owner feedback L1), and kept **as clean as possible** (owner feedback 2026-12-05): the hero (title, subtitle, a large **Log in** button with **Sign up free** next to it, and a "See the demo" link under them that opens `/demo`) next to Home on PC and phone with example data, then **"What you get"**: a slideshow of the main features (owner feedback 2026-12-05, replacing the 30-second video). One slide per feature (all training, average week, what's left this week, events, best efforts, expected times, goals, workouts, progress), each a small picture of the real app with example data, in the page's language, that can only be looked at (inert), plus a title and one line. Swipe on phones (scroll snapping), arrows and dots on a PC; two slides at a time on a PC. No badge, no privacy section and no closing call to action: the privacy promise is one line in the footer ("Free to use. Your data is only for you …"), the details are in the privacy policy. | – |
+| **Landing** | Sells the app by **showing it** (owner feedback L1), and kept **as clean as possible** (owner feedback 2026-12-05): the hero (title, subtitle, a large **Log in** button with **Sign up free** next to it, and a "See the demo" link under them that opens `/demo`) next to Home on PC and phone with example data, then **"What you get"**: a slideshow of the main features (owner feedback 2026-12-05, replacing the 30-second video). One slide per feature (all training, average week, what's left this week, events, best efforts, expected times, goals, workouts, progress), each a small picture of the real app with example data, in the page's language, that can only be looked at (inert), plus a title and one line. Swipe on phones (scroll snapping), arrows and dots on a PC; two slides at a time on a PC. Right under the slideshow a very short section (2026-12-17): "Compatible with Strava and Garmin Connect™" in normal text size, one sentence (upload your history once, connect Garmin Connect for new workouts) and a **How it works** button → `/guide`. No badge, no privacy section and no closing call to action: the privacy promise is one line in the footer ("Free to use. Your data is only for you …"), the details are in the privacy policy. The footer links "How Stramin gets your data" → `/guide`. | DATA-2 |
 | **Log in / Sign up** | "Continue with Google" button (Google's guideline: white with gray border, dark in dark mode, official colored G logo), then email & password. Sign up also asks "What should we call you?". If a saved login exists, Log in shows **"Continue as {name}"** (zone spinner while loading) and **"Use another account"**. No age check. | ACC-1, ACC-3, ACC-5 |
 | **Connect** | "Connect with Strava" button (Strava's official design). Garmin is shown as "coming soon". | CON-1, NFR-5 |
 | **Import progress** | Progress bar ("Imported 412 of ~1,300 activities"). The user can continue to Home while it runs. | CON-3 |
@@ -171,7 +171,7 @@ Your running level: VDOT 50.6
 | Section | Content | Req |
 |---|---|---|
 | **Preferences** | Units · Week start · Language · **Theme** (Device / Light / Dark, saved on the device) as pill buttons that apply at once, no Save button; "Saved ✓" after a change. **Time zone**: a dropdown, "Automatic (Europe/Copenhagen)" first, then every zone; also applies at once. Indoor/outdoor later. | SET-1..4, SET-7 |
-| **Connections** | Strava: "Connect with Strava" (orange), or "Connected as {name}", last sync, **Refresh** and **Disconnect** (asks once more; deletes the Strava workouts). Garmin: "Connect Garmin", or "Connected", the last workout received and **Disconnect** (asks once more; deletes the Garmin workouts, uploads stay). **Upload**: a link to the Upload page. A note at the top after connecting Garmin (`?garmin=connected/denied/failed/taken/permission`). | SET-5, CON-2, CON-5, CON-7 |
+| **Connections** | At the top, one short line on where the data comes from (your uploaded Strava or Garmin export, the Garmin Connect connection for new workouts, and uploads) with a link "How it works" → `/guide` (DATA-5), then the info box (§9). Strava: "Connect with Strava" (orange), or "Connected as {name}", last sync, **Refresh** and **Disconnect** (asks once more; deletes the Strava workouts). Garmin: "Connect to Garmin Connect" (Garmin wants the full app name, DATA-6), or "Connected", the last workout received and **Disconnect** (asks once more; deletes the Garmin workouts, uploads stay). **Upload**: a link to the Upload page. A note at the top after connecting Garmin (`?garmin=connected/denied/failed/taken/permission`). | SET-5, CON-2, CON-5, CON-7, DATA-5 |
 | **Privacy** | Export data · Delete account · Privacy policy | PRIV-1, PRIV-2, PRIV-5 |
 | **Account** | Name · Log out | ACC-5, ACC-2 |
 
@@ -181,12 +181,30 @@ Reached from the upload icon in the header (next to the gear), Settings → Conn
 
 | Section | Content | Req |
 |---|---|---|
+| **Info box** | One collapsed line at the top (§9). | DATA-4 |
+| **Step guide** | Above the drop zone, two small cards side by side (stacked on phones): **Strava**: 1. the button "Order your archive at Strava" (opens Strava's export page in a new tab), 2. "You get an email within a few hours – drag the ZIP in here". **Garmin**: 1. "Order your export at Garmin", 2. "You get an email, usually within 48 hours – drag the ZIP in here". Under the drop zone: **3. New workouts**: "Connect Garmin Connect" (or "Garmin Connect is connected ✓"). | DATA-3 |
 | **Upload files** | A drop zone ("Choose files or drop them here"): Strava's or Garmin's export ZIP, or .fit/.gpx/.tcx files (also .gz). The browser reads them and shows "Reading …", then "Saving 400 of 1,200 …", then a green box with a check mark: "1,200 workouts uploaded. 80 of them were already in Stramin and are shown once." Files it couldn't read are listed. "Where do I get my data?" folds open with Strava's and Garmin's export steps. | CON-10 |
 | **Add one workout** | Sport, name (optional), date, start time, duration (h:mm:ss, formats itself), distance in km or miles (optional). | CON-11 |
 | **After an upload** | The green box shows "Show in calendar" and "Opening the calendar in 3 s…"; after 3 seconds Home opens on the month of the (newest) workout, so the user sees it is there (owner feedback 2026-12-11). If some files could not be read, it waits for the button instead, so the list can be read. | CON-10, CON-11 |
 | **Remove uploads** | Only when there are uploads: the count and "Remove all uploads" (asks once more). Strava and Garmin workouts stay. | CON-10 |
 
-**Home:** with Garmin connected, a line above the calendar: "Garmin: last workout 2 hours ago" and an **Upload** button. Without any connection or upload, the "Connect" card offers Connect Garmin, Connect with Strava and Upload workouts. A workout opens on Strava or on Garmin Connect, depending on where it came from (Garmin attribution, NFR-5b); uploaded files have no link.
+**Home:** with Garmin connected, a line above the calendar: "Garmin: last workout 2 hours ago" and an **Upload** button. Without any connection or upload, the "Connect" card says "Upload your history once, connect Garmin Connect for new workouts", offers **Upload your history** (first), Connect to Garmin Connect and Connect with Strava, and has the info box (§9). A workout opens on Strava or on Garmin Connect, depending on where it came from (Garmin attribution, NFR-5b); uploaded files have no link.
+
+## 9. How it works (`/guide`, 2026-12-17)
+
+The one page that explains how the data gets into Stramin (DATA-1). Public, linked from the footer, the landing page, the info box, Settings and Upload. Compact: only the top is open, every section folds.
+
+| Section | Content | Req |
+|---|---|---|
+| **Top** | Title "How Stramin gets your data" and the one-line message: "Upload your history once (Strava or Garmin export), connect Garmin Connect for new workouts. Free, and your data stays yours." | DATA-1 |
+| **3 steps** | Three cards, each with an image and one sentence: 1. Order your history (Strava or Garmin export), 2. Upload the ZIP to Stramin, 3. Connect Garmin Connect for new workouts. Then "Your calendar fills up" with a picture of the calendar. | DATA-1 |
+| **From Strava** *(folded)* | 1. Order your archive (button to Strava's export page), 2. wait for the email (usually a few hours), 3. upload the ZIP without unzipping. An image per step. | DATA-1 |
+| **From Garmin** *(folded)* | 1. Order your export (button to Garmin's data management), 2. wait for the email (about 48 hours, up to 30 days), 3. upload the ZIP. An image per step. | DATA-1 |
+| **Why is it done this way?** *(folded)* | In plain words: Strava only lets apps keep data for 7 days, has no way for an app to fetch your archive, needs the developer to pay for a subscription and caps an app at 10 users. Your own export is yours to keep, so uploading it is the legal way that lasts. | DATA-1 |
+
+**Info box** (DATA-4), on Upload, Settings and the empty Home: one line "Upload your history once, connect Garmin Connect for new workouts." and **Show how**. Opened, a step carousel: one image and one sentence per step (order → email → upload → connect → calendar), dots, swipe on phones, arrows on a PC, and a link to the full guide. It closes again when you leave the page.
+
+**Images:** `public/guide/{en,da}/`, light theme. Stramin's own screens (`upload.png`, `connect.png`, `calendar.png`) are taken with Playwright from the demo (`node scripts/guide-screenshots.mjs` with `pnpm dev` running); Strava's and Garmin's pages and the email are simple drawings (`strava-order.svg`, `garmin-order.svg`, `email.svg`) without their logos, which the owner can swap for blurred screenshots. The demo has an **Upload** page (`/demo/upload`, read-only) for these screenshots.
 
 ---
 

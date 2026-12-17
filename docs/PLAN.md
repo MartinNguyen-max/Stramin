@@ -75,6 +75,21 @@ The owner's request of 2026-11-10 (Garmin-style calendar, events, profile, goals
 
 ✅ **Done when:** the owner has reviewed the new Home and pages on a preview, and the migrations are applied.
 
+### M3.13 – Make the data flow easy *(work mode, 2026-12-17, [data-sources-2026-12.md](research/data-sources-2026-12.md))*
+The default way in: upload your history once (Strava or Garmin export), connect Garmin Connect for new workouts.
+- [x] Docs: research note, DATA-1..6, UI spec §9
+- [x] `/guide` → "How Stramin gets your data": 3 steps, Strava, Garmin, "Why is it done this way?" (DATA-1)
+- [x] Landing: footer link and "Compatible with Strava and Garmin Connect™" under the slideshow (DATA-2)
+- [x] Upload: step guide for Strava and Garmin, then "Connect Garmin Connect" (DATA-3)
+- [x] Info box with a step carousel on Upload, Settings and the empty Home (DATA-4); the carousel shares its code with the landing slideshow
+- [x] Settings: where the data comes from (DATA-5)
+- [x] Guide images in Danish and English: screenshots from the demo (`/demo/upload` added) + drawings of Strava's and Garmin's pages
+- [x] Brand check: Strava and Garmin wording (DATA-6)
+- [ ] Owner: request the Strava archive, upload it, check the calendar for duplicates
+- [ ] Owner: decide whether to remove the Strava connection (Settings, Home, onboarding)
+- [ ] Owner (optional): swap the drawings for real, blurred screenshots
+- [ ] Release (M11): official "Compatible with Strava" logo and Garmin Connect badge
+
 ### M3.12 – Garmin as the main source, uploads *(work mode, 2026-12-11, [ADR 0014](decisions/0014-garmin-sync-and-uploads.md))*
 The owner lost Strava API access (subscription ended). Garmin becomes the main source; history comes from uploads.
 - [x] Garmin OAuth (PKCE), encrypted tokens, Settings: connect / last workout / disconnect (CON-7)
@@ -207,6 +222,7 @@ The owner lost Strava API access (subscription ended). Garmin becomes the main s
 - [x] Upgrade the Strava app to 10 athletes *(done 2026-11-09)*
 - [ ] **Garmin release checklist** (details in the private notes, `docs/research/garmin/NOTES.md`):
   - [ ] Garmin attribution on every screen that shows Garmin data (NFR-5b)
+  - [ ] Official "Compatible with Strava" logo and Garmin Connect badge on the landing page and `/guide` (DATA-6)
   - [ ] Send screenshots/mockups of those screens to Garmin **at least 30 days before release**
   - [ ] Terms of Service page (PRIV-6)
 - [ ] 🎉 Release
