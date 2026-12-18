@@ -6,6 +6,7 @@ import {
   stepPace,
   stepPower,
   stepSeconds,
+  workoutAveragePower,
   workoutSeconds,
 } from "./plan";
 import { WORKOUTS } from "./workouts";
@@ -121,6 +122,38 @@ describe("bike power targets", () => {
       date: "2026-10-01",
     },
   ];
+
+  test("the whole workout's average power is weighted by time", () => {
+    const paces = personalPaces(efforts, power);
+    // 15 min at 65 % and 3 × 12 min at 100 %: (15·65 + 36·100) / 51 ≈ 89.7 % of 266 W.
+    const workout = {
+      id: "test",
+      sport: "bike" as const,
+      effort: "hard" as const,
+      text: "templates.vo2" as const,
+      steps: [
+        {
+          type: "warmup" as const,
+          amount: { seconds: 900 },
+          target: { zone: 2 as const },
+        },
+        {
+          type: "repeat" as const,
+          reps: 3,
+          work: { amount: { seconds: 720 }, target: { zone: 4 as const } },
+        },
+      ],
+    };
+    expect(workoutAveragePower(workout, paces)).toEqual({
+      percent: 90,
+      watts: 239,
+    });
+    expect(workoutAveragePower(workout, personalPaces(efforts))).toEqual({
+      percent: 90,
+      watts: null,
+    });
+    expect(workoutAveragePower({ ...workout, sport: "run" }, paces)).toBeNull();
+  });
 
   test("FTP is 95 % of the best 20 minutes", () => {
     const paces = personalPaces(efforts, power);

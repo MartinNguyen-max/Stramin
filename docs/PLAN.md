@@ -87,6 +87,7 @@ The owner's Strava ZIP was refused ("no workouts found") and a re-zipped folder 
 - [x] Power curves from the .fit/.tcx files in Strava's ZIP (also MOWL files without a session average): FTP from the whole history again
 - [x] Own bike power per duration (BE-8), `personal_power_bests` (migration applied)
 - [ ] Owner: upload the Strava ZIP once more, so the rides get their power curves (FTP ≈ 233 W from 245 W on 24 Feb 2026)
+- [x] Training, bike: "Whole workout · average about 72 % = 192 W" under the steps (owner feedback 2026-12-18)
 - [x] Settings → "Workouts from several sources": data Garmin/Strava, name Strava/Garmin (SET-8; `profiles.data_source`, `name_source`, migration applied)
 
 ### M3.13 – Make the data flow easy *(work mode, 2026-12-17, [data-sources-2026-12.md](research/data-sources-2026-12.md))*

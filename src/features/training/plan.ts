@@ -102,6 +102,39 @@ export function stepPower(
   return { percent, watts };
 }
 
+/**
+ * A bike workout's average target over the whole workout, weighted by time (owner feedback 2026-12-18):
+ * 15 min at 150 W and 3 × 12 min at 200 W give 185 W. Exact percentages, rounded at the end. Null for
+ * other sports.
+ */
+export function workoutAveragePower(
+  workout: Workout,
+  paces: PersonalPaces,
+): { percent: number; watts: number | null } | null {
+  if (workout.sport !== "bike") return null;
+  let seconds = 0;
+  let percentSeconds = 0;
+  const add = (amount: Amount, target: Target, times: number) => {
+    const length = stepSeconds(workout.sport, amount, target, paces) ?? 0;
+    seconds += length * times;
+    percentSeconds += length * times * BIKE_FTP_PERCENT[zoneOf(target)];
+  };
+  for (const step of workout.steps) {
+    if (step.type !== "repeat") {
+      add(step.amount, step.target, 1);
+      continue;
+    }
+    add(step.work.amount, step.work.target, step.reps);
+    if (step.rest) add(step.rest.amount, step.rest.target, step.reps - 1);
+  }
+  if (seconds === 0) return null;
+  const percent = percentSeconds / seconds;
+  return {
+    percent: Math.round(percent),
+    watts: paces.ftp === null ? null : Math.round((paces.ftp * percent) / 100),
+  };
+}
+
 /** Paces used to estimate how long a workout takes when the user has no best efforts yet. */
 export const DEFAULT_PACES: PersonalPaces = {
   run: trainingPaces(40),

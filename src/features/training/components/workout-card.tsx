@@ -23,6 +23,7 @@ import {
   stepPaceRange,
   stepPower,
   stepSeconds,
+  workoutAveragePower,
   workoutMeters,
   workoutSeconds,
   workoutSegments,
@@ -60,6 +61,7 @@ export function WorkoutCard({ workout, paces, units, favorite }: Props) {
     ),
   ) as Zone;
   const meters = workoutMeters(workout, paces);
+  const average = workoutAveragePower(workout, paces);
   const duration = t("duration", {
     time: hours(workoutSeconds(workout, paces)),
   });
@@ -139,6 +141,20 @@ export function WorkoutCard({ workout, paces, units, favorite }: Props) {
             units={units}
           />
         ))}
+        {/* Bike: the whole workout's average watts, weighted by time (owner feedback 2026-12-18). */}
+        {average && (
+          <li className="mt-1 flex items-baseline gap-2 border-t pt-2.5">
+            <span className="font-medium">{t("total.label")}</span>
+            <span className="text-muted-foreground tabular-nums">
+              {average.watts === null
+                ? t("total.percent", { percent: average.percent })
+                : t("total.watts", {
+                    percent: average.percent,
+                    watts: average.watts,
+                  })}
+            </span>
+          </li>
+        )}
       </ol>
     </Details>
   );

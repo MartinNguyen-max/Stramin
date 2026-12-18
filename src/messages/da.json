@@ -810,6 +810,11 @@
     "power": {
       "percent": "ca. {percent} % FTP",
       "watts": "ca. {percent} % = {watts} W"
+    },
+    "total": {
+      "label": "Hele træningen",
+      "percent": "gennemsnit ca. {percent} % FTP",
+      "watts": "gennemsnit ca. {percent} % = {watts} W"
     }
   },
   "Goals": {

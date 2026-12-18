@@ -810,6 +810,11 @@
     "power": {
       "percent": "about {percent} % FTP",
       "watts": "about {percent} % = {watts} W"
+    },
+    "total": {
+      "label": "Whole workout",
+      "percent": "average about {percent} % FTP",
+      "watts": "average about {percent} % = {watts} W"
     }
   },
   "Goals": {
