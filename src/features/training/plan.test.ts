@@ -3,6 +3,7 @@ import type { BestEffort } from "@/lib/analytics/best-efforts";
 import {
   maxZone,
   personalPaces,
+  stepCadence,
   stepPace,
   stepPower,
   stepSeconds,
@@ -177,5 +178,29 @@ describe("bike power targets", () => {
       watts: null,
     });
     expect(stepPower("run", { pace: "easy" }, paces)).toBeNull();
+  });
+});
+
+describe("bike cadence (owner feedback 2026-12-18)", () => {
+  test("a zone's usual cadence, or the step's own", () => {
+    expect(stepCadence("bike", { zone: 2 })).toEqual([85, 95]);
+    expect(stepCadence("bike", { zone: 5 })).toEqual([95, 105]);
+    expect(stepCadence("bike", { zone: 3 }, [60, 70])).toEqual([60, 70]);
+    expect(stepCadence("run", { zone: 3 })).toBeNull();
+  });
+
+  test("the cadence workouts go low and high", () => {
+    const low = WORKOUTS.find((w) => w.id === "bike-low-cadence");
+    const high = WORKOUTS.find((w) => w.id === "bike-high-cadence");
+    const work = (id: typeof low) =>
+      id?.steps.find((step) => step.type === "repeat");
+    const lowWork = work(low);
+    const highWork = work(high);
+    expect(lowWork?.type === "repeat" && lowWork.work.cadence).toEqual([
+      60, 70,
+    ]);
+    expect(highWork?.type === "repeat" && highWork.work.cadence).toEqual([
+      110, 120,
+    ]);
   });
 });

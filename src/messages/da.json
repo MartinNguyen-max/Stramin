@@ -682,6 +682,14 @@
         "name": "Over-unders",
         "description": "Tærskel med korte ryk over: lærer dig at restituere, mens du arbejder."
       },
+      "bike-low-cadence": {
+        "name": "Lav kadence 5 × 6 min",
+        "description": "Styrke på cyklen: tempo ved 60–70 rpm, med let og hurtig pedalering imellem."
+      },
+      "bike-high-cadence": {
+        "name": "Høj kadence 8 × 1 min",
+        "description": "Hurtige ben: træd 110–120 rpm, roligt og afslappet, uden at hoppe i sadlen."
+      },
       "bike-sprints": {
         "name": "Spurter 10 × 30 sek",
         "description": "Korte, maksimale ryk med lang pause, for topfart."
@@ -811,6 +819,7 @@
       "percent": "ca. {percent} % FTP",
       "watts": "ca. {percent} % = {watts} W"
     },
+    "cadence": "{low}–{high} rpm",
     "total": {
       "label": "Hele træningen",
       "percent": "gennemsnit ca. {percent} % FTP",

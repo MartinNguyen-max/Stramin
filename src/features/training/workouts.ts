@@ -15,18 +15,28 @@ export type Amount = { meters: number } | { seconds: number };
 /** What a step aims for: a running pace (VDOT, ADR 0010) or a heart-rate zone (bike, swim). */
 export type Target = { pace: PaceTarget } | { zone: Zone };
 
+/**
+ * Bike only: pedal cadence in rpm, [low, high] (owner feedback 2026-12-18). Without it, the zone's usual
+ * cadence is shown (`stepCadence`); set it for drills like low-cadence strength or high-cadence spin-ups.
+ */
+export type Cadence = [number, number];
+
+/** One part of a repeat: how long, how hard and (bike) the cadence. */
+export type Part = { amount: Amount; target: Target; cadence?: Cadence };
+
 export type Step =
   | {
       /** "easy": easy time between hard parts, or to fill a long session (created workouts). */
       type: "warmup" | "cooldown" | "main" | "easy";
       amount: Amount;
       target: Target;
+      cadence?: Cadence;
     }
   | {
       type: "repeat";
       reps: number;
-      work: { amount: Amount; target: Target };
-      rest?: { amount: Amount; target: Target };
+      work: Part;
+      rest?: Part;
     };
 
 /** Every catalog workout has a name and description in the messages (Training.workouts). */
@@ -281,6 +291,37 @@ const CATALOG: Omit<CatalogWorkout, "text">[] = [
     ],
   },
   {
+    id: "bike-low-cadence",
+    sport: "bike",
+    effort: "moderate",
+    steps: [
+      { type: "warmup", amount: min(15), target: { zone: 2 } },
+      {
+        type: "repeat",
+        reps: 5,
+        work: { amount: min(6), target: { zone: 3 }, cadence: [60, 70] },
+        rest: { amount: min(3), target: { zone: 1 }, cadence: [90, 100] },
+      },
+      { type: "cooldown", amount: min(10), target: { zone: 1 } },
+    ],
+  },
+  {
+    id: "bike-high-cadence",
+    sport: "bike",
+    effort: "easy",
+    steps: [
+      { type: "warmup", amount: min(15), target: { zone: 2 } },
+      {
+        type: "repeat",
+        reps: 8,
+        work: { amount: min(1), target: { zone: 2 }, cadence: [110, 120] },
+        rest: { amount: min(2), target: { zone: 1 } },
+      },
+      { type: "main", amount: min(15), target: { zone: 2 } },
+      { type: "cooldown", amount: min(10), target: { zone: 1 } },
+    ],
+  },
+  {
     id: "bike-sprints",
     sport: "bike",
     effort: "hard",
@@ -289,7 +330,7 @@ const CATALOG: Omit<CatalogWorkout, "text">[] = [
       {
         type: "repeat",
         reps: 10,
-        work: { amount: sec(30), target: { zone: 5 } },
+        work: { amount: sec(30), target: { zone: 5 }, cadence: [100, 120] },
         rest: { amount: sec(270), target: { zone: 1 } },
       },
       { type: "cooldown", amount: min(10), target: { zone: 1 } },

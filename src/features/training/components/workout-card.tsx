@@ -19,6 +19,7 @@ import {
   maxZone,
   type PersonalPaces,
   type Segment,
+  stepCadence,
   stepPace,
   stepPaceRange,
   stepPower,
@@ -29,7 +30,7 @@ import {
   workoutSegments,
   zoneOf,
 } from "../plan";
-import type { Amount, Step, Target, Workout } from "../workouts";
+import type { Amount, Cadence, Step, Target, Workout } from "../workouts";
 import { EFFORT_BORDER, ZONE_BG, type Zone } from "../zones";
 import { FavoriteButton } from "./favorite-button";
 
@@ -211,7 +212,16 @@ function usePaceLabel(
   units: Units,
 ) {
   const tPower = useTranslations("Training.power");
-  return (amount: Amount, target: Target): string | null => {
+  const t = useTranslations("Training");
+  // Bike: the cadence after the watts, "· 85–95 rpm" (owner feedback 2026-12-18).
+  return (amount: Amount, target: Target, cadence?: Cadence): string | null => {
+    const label = baseLabel(amount, target);
+    const rpm = stepCadence(sport, target, cadence);
+    const rpmLabel = rpm ? t("cadence", { low: rpm[0], high: rpm[1] }) : null;
+    return [label, rpmLabel].filter(Boolean).join(" · ") || null;
+  };
+
+  function baseLabel(amount: Amount, target: Target): string | null {
     const power = stepPower(sport, target, paces);
     if (power) {
       return power.watts === null
@@ -231,7 +241,7 @@ function usePaceLabel(
       return seconds === null ? perKm : `${formatClock(seconds)} (${perKm})`;
     }
     return perKm;
-  };
+  }
 }
 
 function StepLine({
@@ -250,9 +260,13 @@ function StepLine({
   const paceLabel = usePaceLabel(sport, paces, units);
 
   if (step.type === "repeat") {
-    const workPace = paceLabel(step.work.amount, step.work.target);
+    const workPace = paceLabel(
+      step.work.amount,
+      step.work.target,
+      step.work.cadence,
+    );
     const restPace = step.rest
-      ? paceLabel(step.rest.amount, step.rest.target)
+      ? paceLabel(step.rest.amount, step.rest.target, step.rest.cadence)
       : null;
     return (
       <li className="flex flex-col gap-0.5">
@@ -281,7 +295,7 @@ function StepLine({
     );
   }
 
-  const pace = paceLabel(step.amount, step.target);
+  const pace = paceLabel(step.amount, step.target, step.cadence);
   return (
     <li className="flex items-baseline gap-2">
       <ZoneDot zone={zoneOf(step.target)} />

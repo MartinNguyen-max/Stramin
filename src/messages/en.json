@@ -682,6 +682,14 @@
         "name": "Over-unders",
         "description": "Threshold with short surges above it: teaches you to recover while working."
       },
+      "bike-low-cadence": {
+        "name": "Low cadence 5 × 6 min",
+        "description": "Strength on the bike: tempo at 60–70 rpm, with easy fast spinning in between."
+      },
+      "bike-high-cadence": {
+        "name": "High cadence 8 × 1 min",
+        "description": "Quick legs: spin at 110–120 rpm, smooth and relaxed, without bouncing in the saddle."
+      },
       "bike-sprints": {
         "name": "Sprints 10 × 30 s",
         "description": "Short, all-out efforts with long recoveries, for top-end power."
@@ -811,6 +819,7 @@
       "percent": "about {percent} % FTP",
       "watts": "about {percent} % = {watts} W"
     },
+    "cadence": "{low}–{high} rpm",
     "total": {
       "label": "Whole workout",
       "percent": "average about {percent} % FTP",

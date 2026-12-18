@@ -7,7 +7,7 @@ import {
   type TrainingPaces,
   trainingPaces,
 } from "@/lib/analytics/running";
-import type { Amount, Step, Target, Workout } from "./workouts";
+import type { Amount, Cadence, Step, Target, Workout } from "./workouts";
 import type { Zone } from "./zones";
 
 /** The user's personal paces, from their best efforts (TRN-3, ADR 0010). */
@@ -133,6 +133,28 @@ export function workoutAveragePower(
     percent: Math.round(percent),
     watts: paces.ftp === null ? null : Math.round((paces.ftp * percent) / 100),
   };
+}
+
+/**
+ * The usual bike cadence per zone in rpm (owner feedback 2026-12-18): easy riding 85–95, faster at threshold
+ * and above. A step can set its own (low-cadence strength, high-cadence spin-ups, sprints).
+ */
+export const BIKE_CADENCE: Record<Zone, Cadence> = {
+  1: [85, 95],
+  2: [85, 95],
+  3: [85, 95],
+  4: [90, 100],
+  5: [95, 105],
+};
+
+/** A bike step's cadence in rpm: its own, or the zone's usual one. Null for other sports. */
+export function stepCadence(
+  sport: Workout["sport"],
+  target: Target,
+  cadence?: Cadence,
+): Cadence | null {
+  if (sport !== "bike") return null;
+  return cadence ?? BIKE_CADENCE[zoneOf(target)];
 }
 
 /** Paces used to estimate how long a workout takes when the user has no best efforts yet. */
