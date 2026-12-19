@@ -39,13 +39,15 @@ Each requirement has an ID (e.g. `ACC-1`), so the plan, code and tests can refer
 
 *Added 2026-12-17 ([data-sources-2026-12.md](research/data-sources-2026-12.md)).* The default way in: **upload your history once (Strava or Garmin export), connect Garmin Connect for new workouts.** Every explanation is compact by default and opens for more.
 
+> **Changed 2026-12-19 (owner feedback):** far less text. Every explanation says plainly that Strava's and Garmin's rules set the limits, not Stramin (Stramin is still being built, so the owner hasn't paid for Strava's subscription). The Upload page is only for uploading; the short guide moved to Settings → Connections. Nothing inside the app links to the public `/guide` any more (it has the public header, so it looked like being logged out). The info box with the step carousel (old DATA-4) is gone.
+
 | ID | Requirement | Priority |
 |---|---|---|
-| DATA-1 | **How it works page** (`/guide`): the 3-step flow (order your export → upload the ZIP → connect Garmin Connect), a Strava section (order the archive → email → upload), a Garmin section, and "Why is it done this way?" (Strava's 7-day rule, no archive endpoint, the developer's subscription, the 10-user cap) in plain words. Every step has an image, in Danish and English. | Must |
+| DATA-1 | **How it works page** (`/guide`), very short: one line on why (Stramin is being built; Strava and Garmin don't let it fetch your history yet), the 3 steps with an image each (order your history, with links to Strava's and Garmin's export pages → upload the ZIP → connect Garmin Connect), and "Why is it done this way?" folded: Strava's subscription and 10-user cap, Strava's 7-day rule, Garmin sends only new workouts. Danish and English. | Must |
 | DATA-2 | **Landing page:** a footer link "How Stramin gets your data" → `/guide`, and a short section under the slideshow: "Compatible with Strava and Garmin Connect™", one sentence and a "How it works" button. | Must |
-| DATA-3 | **Upload page step guide:** above the drop zone, Strava ("Order your archive at Strava" opens Strava's export page; "you get an email within a few hours, drag the ZIP in here") and the same for Garmin; then "Connect Garmin Connect" for new workouts. | Must |
-| DATA-4 | **Info box:** one collapsed line with "Show how" on Upload, Settings and the empty Home. Opened, it shows a swipeable step carousel (one image and one sentence per step, dots, swipe on phones, arrows on a PC) that takes little space. | Must |
-| DATA-5 | **Settings:** a short explanation of where the data comes from (Strava export, Garmin connection, uploads), with a link to `/guide`. | Must |
+| DATA-3 | **Upload page, only for uploading:** almost no text. Each section (upload your history, add one workout, your uploads) has a title and an ⓘ that explains it. How to get the export is in Settings (the ⓘ links there). | Must |
+| DATA-4 | **Empty Home:** the "Connect" card has one line and a "How to do it" link to Settings → Connections. *(Until 2026-12-19: an info box with a step carousel.)* | Must |
+| DATA-5 | **Settings → Connections:** one line on why (Strava and Garmin don't let Stramin fetch your history yet), a 3-step guide (order your history at Strava or Garmin → upload the ZIP → connect Garmin below) and an ⓘ "Why?" (Strava's subscription the owner can't pay yet while Stramin is being built; Garmin sends only new workouts). | Must |
 | DATA-6 | **Brand rules:** mentions of Strava and Garmin follow their brand guidelines ("Compatible with Strava", "Garmin Connect™"), never more prominent than Stramin's own brand. | Must |
 
 ## 3. Sports (SPT)

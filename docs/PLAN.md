@@ -101,6 +101,7 @@ The default way in: upload your history once (Strava or Garmin export), connect 
 - [x] Settings: where the data comes from (DATA-5)
 - [x] Guide images in Danish and English: screenshots from the demo (`/demo/upload` added) + drawings of Strava's and Garmin's pages
 - [x] Brand check: Strava and Garmin wording (DATA-6)
+- [x] Owner feedback 2026-12-19: far less text; Upload only for uploading; short guide + "why" (Strava and Garmin set the limits) in Settings → Connections; `/guide` shortened, no in-app links to it; info box removed
 - [ ] Owner: request the Strava archive, upload it, check the calendar for duplicates
 - [ ] Owner: decide whether to remove the Strava connection (Settings, Home, onboarding)
 - [ ] Owner (optional): swap the drawings for real, blurred screenshots
