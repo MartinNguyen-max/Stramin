@@ -6,7 +6,8 @@
   "Common": {
     "language": "Sprog",
     "login": "Log ind",
-    "close": "Luk"
+    "close": "Luk",
+    "moreInfo": "Mere info"
   },
   "Landing": {
     "hero": {
@@ -78,90 +79,30 @@
   },
   "Guide": {
     "title": "Sådan får Stramin dine data",
-    "intro": "Upload din historik én gang (Strava- eller Garmin-eksport), og forbind Garmin Connect til nye træninger. Gratis, og dine data forbliver dine.",
-    "overview": {
+    "intro": "Stramin er under opbygning. Strava og Garmin lader ikke Stramin hente din historik for dig endnu, så for nu gør du sådan:",
+    "steps": {
       "order": {
         "title": "Bestil din historik",
-        "text": "Bestil en kopi af dine data fra Strava eller Garmin. Det er gratis og kræver ét klik."
+        "text": "Gratis hos <strava>Strava</strava> eller <garmin>Garmin</garmin>. Den kommer på e-mail."
       },
       "upload": {
         "title": "Upload ZIP-filen",
-        "text": "Træk ZIP-filen ind på Stramins upload-side. Du skal ikke pakke den ud."
+        "text": "Træk den ind på Upload-siden. Kun én gang."
       },
       "connect": {
         "title": "Forbind Garmin Connect",
-        "text": "Derefter kommer nye træninger af sig selv, når dit ur har synkroniseret."
-      },
-      "result": {
-        "title": "Din kalender bliver fyldt",
-        "text": "Al din træning ét sted, med ugens totaler, bedste præstationer og mål."
+        "text": "Så kommer nye træninger af sig selv."
       }
     },
     "signup": "Opret gratis konto",
     "openUpload": "Gå til Upload",
-    "strava": {
-      "title": "Fra Strava",
-      "summary": "Bestil dit arkiv, vent på e-mailen, upload ZIP-filen.",
-      "open": "Bestil dit arkiv hos Strava",
-      "steps": {
-        "order": {
-          "title": "Bestil dit arkiv",
-          "text": "Log ind på strava.com, og gå til Indstillinger → Min konto → Download eller slet din konto. Klik på \"Anmod om dit arkiv\"."
-        },
-        "email": {
-          "title": "Vent på e-mailen",
-          "text": "Strava mailer dig et downloadlink, typisk inden for et par timer."
-        },
-        "upload": {
-          "title": "Upload ZIP-filen",
-          "text": "Hent ZIP-filen, og træk den ind på Stramins upload-side. Du skal ikke pakke den ud."
-        }
-      }
-    },
-    "garmin": {
-      "title": "Fra Garmin",
-      "summary": "Bestil din eksport, vent på e-mailen, upload ZIP-filen.",
-      "open": "Bestil din eksport hos Garmin",
-      "steps": {
-        "order": {
-          "title": "Bestil din eksport",
-          "text": "Log ind på din Garmin-konto, og gå til datastyring → Eksporter dine data. Klik på \"Anmod om dataeksport\"."
-        },
-        "email": {
-          "title": "Vent på e-mailen",
-          "text": "Garmin sender dig en e-mail med et downloadlink. Det tager typisk omkring 48 timer, men kan tage op til 30 dage."
-        },
-        "upload": {
-          "title": "Upload ZIP-filen",
-          "text": "Hent ZIP-filen, og træk den ind på Stramins upload-side. Du skal ikke pakke den ud."
-        }
-      }
-    },
     "why": {
       "title": "Hvorfor gøres det sådan?",
-      "summary": "Stravas regler for apps, i almindelige ord.",
-      "sevenDays": "Apps må højst gemme data, de henter fra Strava, i 7 dage. Stramin skulle hente hele din historik igen hver uge, og den ville forsvinde, så snart det stoppede.",
-      "noArchive": "Strava har ingen måde, hvorpå en app kan hente dit arkiv. Du kan kun bestille det på strava.com, og linket kommer på e-mail.",
-      "subscription": "En apps Strava-forbindelse virker kun, så længe udvikleren betaler for et Strava-abonnement.",
-      "cap": "En Strava-app må højst have 10 brugere, medmindre Strava godkender flere, og det er ikke sikkert.",
-      "conclusion": "Din egen eksport er din at beholde. Når du uploader den, gemmer Stramin din historik, så længe du vil, og Garmin Connect sender de nye træninger. Det er den lovlige vej, der holder, ikke en genvej, vi har overset."
-    }
-  },
-  "DataFlow": {
-    "message": "Upload din historik én gang, og forbind Garmin Connect til nye træninger.",
-    "showHow": "Vis hvordan",
-    "hide": "Skjul",
-    "guideLink": "Sådan virker det",
-    "fullGuide": "Læs hele guiden",
-    "previous": "Forrige trin",
-    "next": "Næste trin",
-    "stepOf": "Trin {step} af {total}",
-    "steps": {
-      "order": "Bestil en kopi af dine data fra Strava eller Garmin. Det er gratis.",
-      "email": "Du får en e-mail med en ZIP-fil, typisk inden for et par timer.",
-      "upload": "Træk ZIP-filen ind på Stramins upload-side. Du skal ikke pakke den ud.",
-      "connect": "Forbind Garmin Connect, så kommer nye træninger af sig selv.",
-      "calendar": "Færdig: al din træning er i din kalender."
+      "summary": "Det er Stravas og Garmins regler, ikke Stramin, der sætter grænsen.",
+      "subscription": "Strava: en app må kun bruges af andre, hvis udvikleren betaler for et abonnement (og højst af 10 uden Stravas godkendelse). Stramin er under opbygning, så det har jeg ikke betalt endnu.",
+      "sevenDays": "Strava: apps må kun gemme dine data i 7 dage. Din egen eksport må du beholde.",
+      "garmin": "Garmin: sender kun nye træninger (og cirka den seneste måned), ikke hele din historik.",
+      "conclusion": "Derfor er din egen eksport + Garmin den vej, der virker lige nu."
     },
     "images": {
       "strava-order": "Tegning af Stravas kontoside med knappen Anmod om dit arkiv",
@@ -170,24 +111,6 @@
       "upload": "Stramins upload-side med feltet til ZIP-filen",
       "connect": "Stramins upload-side med knappen Forbind til Garmin Connect",
       "calendar": "Stramins træningskalender fyldt med træninger"
-    },
-    "upload": {
-      "strava": {
-        "title": "Fra Strava",
-        "order": "Bestil dit arkiv hos Strava",
-        "wait": "Du får en e-mail inden for et par timer – træk ZIP-filen herind."
-      },
-      "garmin": {
-        "title": "Fra Garmin",
-        "order": "Bestil din eksport hos Garmin",
-        "wait": "Du får en e-mail, typisk inden for 48 timer – træk ZIP-filen herind."
-      },
-      "connect": {
-        "title": "Nye træninger",
-        "text": "Forbind Garmin Connect, så kommer nye træninger af sig selv, når dit ur har synkroniseret.",
-        "connected": "Garmin Connect er forbundet. Nye træninger kommer af sig selv."
-      },
-      "historyTitle": "Upload din historik"
     }
   },
   "Auth": {
@@ -260,7 +183,9 @@
     "greeting": "Velkommen, {name}",
     "connect": {
       "title": "Få din træning ind i Stramin",
-      "upload": "Upload din historik"
+      "upload": "Upload din historik",
+      "text": "Upload din historik én gang, og forbind Garmin Connect til nye træninger.",
+      "howTo": "Sådan gør du"
     },
     "loading": "Henter din træning…",
     "unavailable": "Din træning kunne ikke hentes lige nu. Genindlæs siden for at prøve igen."
@@ -300,11 +225,14 @@
     },
     "connections": {
       "title": "Forbindelser",
-      "sources": "Dine træninger kommer fra din uploadede historik (en Strava- eller Garmin-eksport), Garmin Connect-forbindelsen til nye træninger og filer, du uploader.",
-      "garminText": "Nye træninger kommer af sig selv, når dit ur har synkroniseret med Garmin Connect.",
-      "uploadTitle": "Upload",
-      "uploadText": "Ældre træninger fra en Strava- eller Garmin-dataeksport, enkelte filer eller en træning, du skriver ind selv.",
-      "uploadLink": "Upload træninger"
+      "why": "Strava og Garmin lader ikke Stramin hente din historik endnu, så for nu:",
+      "steps": {
+        "order": "Bestil din historik hos <strava>Strava</strava> eller <garmin>Garmin</garmin>.",
+        "upload": "Upload ZIP-filen på <link>Upload</link>.",
+        "connect": "Forbind Garmin herunder. Så kommer nye træninger af sig selv."
+      },
+      "infoLabel": "Hvorfor?",
+      "info": "Det er Stravas og Garmins regler, ikke Stramin. Strava kræver, at udvikleren betaler for et abonnement, før andre kan forbinde, og Stramin er under opbygning, så det har jeg ikke betalt endnu. Garmin sender kun nye træninger, ikke hele din historik."
     },
     "sources": {
       "title": "Træninger fra flere kilder",
@@ -1123,9 +1051,12 @@
   },
   "Upload": {
     "title": "Upload træninger",
-    "intro": "Upload din historik én gang. Den samme træning fra Strava, Garmin og dine filer vises kun én gang.",
+    "history": {
+      "title": "Upload din historik",
+      "info": "Stravas eller Garmins ZIP-eksport (pak den ikke ud) eller enkelte .fit-, .gpx- og .tcx-filer. Filerne læses i din browser: kun et resumé sendes, aldrig dine GPS-spor. Den samme træning vises kun én gang.",
+      "noExport": "Ingen eksport endnu? Se <link>Indstillinger</link>."
+    },
     "files": {
-      "text": "Stravas eller Garmins dataeksport (hele ZIP-filen) eller enkelte træningsfiler. Filerne læses i din browser: kun et resumé af hver træning (sport, tid, distance, watt) sendes til Stramin, aldrig dine GPS-spor.",
       "choose": "Vælg filer eller træk dem herind",
       "types": "ZIP-eksport, .fit, .gpx eller .tcx",
       "reading": "Læser {name}…",
@@ -1136,10 +1067,6 @@
       "nothingRead": "Der blev ikke fundet nogen træninger i filerne.",
       "failed": "Det lykkedes ikke at gemme. Prøv igen.",
       "more": "Upload flere"
-    },
-    "where": {
-      "title": "Enkelte træninger og mere hjælp",
-      "single": "En enkelt træning: åbn træningen i Garmin Connect eller Strava og vælg Eksportér original (.fit) eller Eksportér GPX/TCX."
     },
     "success": {
       "open": "Vis i kalenderen"

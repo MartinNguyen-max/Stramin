@@ -3,7 +3,8 @@
  * and Danish, light theme, 16:10, into `public/guide/{en,da}/`.
  *
  * Usage: start the app (`pnpm dev`), then `node scripts/guide-screenshots.mjs [base URL]`.
- * The drawings of Strava's and Garmin's pages (`*.svg`) are not touched.
+ * The drawings of Strava's and Garmin's pages (`*.svg`) are not touched. `connect.png` (the Garmin Connect
+ * button) is kept from an earlier layout: the demo has no Garmin button any more (owner feedback 2026-12-19).
  */
 import { chromium } from "@playwright/test";
 
@@ -20,13 +21,6 @@ const SHOTS = [
     selector: "#upload-history",
     width: 840,
     align: "top",
-  },
-  {
-    id: "connect",
-    path: "/demo/upload",
-    selector: "#new-workouts",
-    width: 840,
-    align: "bottom",
   },
   {
     id: "calendar",

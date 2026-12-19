@@ -9,21 +9,48 @@ test("landing page leads to How it works (DATA-2)", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("guide sections are folded until opened (DATA-1)", async ({ page }) => {
+test("guide links to Strava's and Garmin's export pages (DATA-1)", async ({
+  page,
+}) => {
   await page.goto("/da/guide");
-  const order = page.getByRole("link", { name: "Bestil dit arkiv hos Strava" });
-  await expect(order).toBeHidden();
-  await page.locator("summary", { hasText: "Fra Strava" }).click();
-  await expect(order).toBeVisible();
+  await expect(page.getByRole("link", { name: "Strava" })).toHaveAttribute(
+    "href",
+    /strava\.com/,
+  );
+  await expect(page.getByRole("link", { name: "Garmin" })).toHaveAttribute(
+    "href",
+    /garmin\.com/,
+  );
 });
 
-test("info box opens the step carousel (DATA-4)", async ({ page }) => {
-  await page.goto("/demo/upload");
-  const firstStep = page.getByText(
-    "Order a copy of your data from Strava or Garmin.",
-    { exact: false },
+test("why is folded until opened (DATA-1)", async ({ page }) => {
+  await page.goto("/guide");
+  const why = page.getByText(
+    "Strava: apps may keep your data for 7 days only.",
+    {
+      exact: false,
+    },
   );
-  await expect(firstStep).toBeHidden();
-  await page.getByText("Show how").click();
-  await expect(firstStep).toBeVisible();
+  await expect(why).toBeHidden();
+  await page
+    .locator("summary", { hasText: "Why is it done this way?" })
+    .click();
+  await expect(why).toBeVisible();
+});
+
+test("Upload explains itself behind an info icon (DATA-3)", async ({
+  page,
+}) => {
+  await page.goto("/demo/upload");
+  const info = page.getByText("only a summary is sent", { exact: false });
+  await expect(info).toBeHidden();
+  const button = page.getByRole("button", { name: "More info" });
+  // A tap before the page has hydrated does nothing: tap again until it opens.
+  await expect(async () => {
+    await button.click();
+    await expect(button).toHaveAttribute("aria-expanded", "true", {
+      timeout: 1000,
+    });
+  }).toPass();
+  await expect(info).toBeVisible();
 });

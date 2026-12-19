@@ -1,18 +1,13 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { getGarminStatus } from "@/features/activities/data";
+import { InfoTip } from "@/components/ui/info-tip";
 import { getCurrentUser } from "@/features/auth/current-user";
-import { ConnectGarminButton } from "@/features/garmin/components/connect-garmin-button";
-import { DataFlowInfo } from "@/features/guide/components/data-flow-info";
 import { getPreferences } from "@/features/profile/data";
 import { ManualWorkout } from "@/features/uploads/components/manual-workout";
 import { RemoveUploads } from "@/features/uploads/components/remove-uploads";
 import { UploadFiles } from "@/features/uploads/components/upload-files";
-import {
-  NewWorkouts,
-  UploadHistory,
-} from "@/features/uploads/components/upload-history";
+import { UploadHistory } from "@/features/uploads/components/upload-history";
 import { UploadList } from "@/features/uploads/components/upload-list";
 import { countUploads, listUploads } from "@/features/uploads/store";
 
@@ -25,9 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Upload workouts (UI_SPEC §8, CON-10, CON-11, DATA-3): how to order the Strava or Garmin export, the
- * drop zone, then connect Garmin Connect for new workouts; or one workout typed in by hand. The same
- * workout from several sources is shown once (CON-9). Last, the user's uploads, each one undoable (CON-12).
+ * Upload workouts (UI_SPEC §8, CON-10, CON-11, DATA-3): the drop zone, or one workout typed in by hand.
+ * Only for uploading, with almost no text: each section explains itself behind an ⓘ (owner feedback
+ * 2026-12-19). The same workout from several sources is shown once (CON-9). Last, the user's uploads,
+ * each one undoable (CON-12).
  */
 export default function UploadPage() {
   return (
@@ -47,15 +43,15 @@ export default function UploadPage() {
 
 async function UploadContent() {
   const t = await getTranslations("Upload");
+  const tCommon = await getTranslations("Common");
   const user = await getCurrentUser();
   const locale = (await getLocale()) as "en" | "da";
-  const [{ units, timeZone }, count, garmin, uploads] = await Promise.all([
+  const [{ units, timeZone }, count, uploads] = await Promise.all([
     getPreferences(user, locale),
     countUploads(user.id).catch((error) => {
       console.error("[uploads] count unavailable", error);
       return 0;
     }),
-    getGarminStatus(user.id),
     listUploads(user.id, FIRST_UPLOADS + 1).catch((error) => {
       console.error("[uploads] list unavailable", error);
       return [];
@@ -65,22 +61,14 @@ async function UploadContent() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("intro")}</p>
-      </div>
+      <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
 
-      <DataFlowInfo />
       <UploadHistory dropZone={<UploadFiles timeZone={timeZone} />} />
-      <NewWorkouts
-        connected={garmin.connected}
-        connect={<ConnectGarminButton next="/upload" />}
-      />
 
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-6">
-        <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="font-semibold">{t("manual.title")}</h2>
-          <p className="text-sm text-muted-foreground">{t("manual.text")}</p>
+          <InfoTip label={tCommon("moreInfo")}>{t("manual.text")}</InfoTip>
         </div>
         <ManualWorkout timeZone={timeZone} units={units} />
       </section>
@@ -90,11 +78,11 @@ async function UploadContent() {
           aria-labelledby="your-uploads"
           className="flex flex-col gap-4 rounded-2xl border bg-card p-6"
         >
-          <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-2">
             <h2 id="your-uploads" className="font-semibold">
               {t("list.title")}
             </h2>
-            <p className="text-sm text-muted-foreground">{t("list.text")}</p>
+            <InfoTip label={tCommon("moreInfo")}>{t("list.text")}</InfoTip>
           </div>
           <UploadList
             // A new upload or an undo renders the page again: start the list over with the new data.

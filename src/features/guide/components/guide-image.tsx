@@ -19,7 +19,7 @@ export function GuideImage({
   sizes?: string;
   className?: string;
 }) {
-  const t = useTranslations("DataFlow.images");
+  const t = useTranslations("Guide.images");
   const src = guideImageSrc(useLocale(), id);
   return (
     <Image

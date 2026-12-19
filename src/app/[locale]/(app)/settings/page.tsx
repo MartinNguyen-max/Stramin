@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { InfoTip } from "@/components/ui/info-tip";
 import { getGarminStatus, getStravaStatus } from "@/features/activities/data";
 import { signOut } from "@/features/auth/actions";
 import { NameForm } from "@/features/auth/components/name-form";
@@ -9,7 +11,8 @@ import { getCurrentUser } from "@/features/auth/current-user";
 import { ConnectGarminButton } from "@/features/garmin/components/connect-garmin-button";
 import { GarminNotice } from "@/features/garmin/components/garmin-notice";
 import { GarminSettings } from "@/features/garmin/components/garmin-settings";
-import { DataFlowInfo } from "@/features/guide/components/data-flow-info";
+import { ExportLink } from "@/features/guide/components/export-link";
+import { garminExportUrl, STRAVA_EXPORT_URL } from "@/features/guide/links";
 import { SettingsForm } from "@/features/profile/components/settings-form";
 import { SourceForm } from "@/features/profile/components/source-form";
 import { getOrCreateProfile } from "@/features/profile/data";
@@ -49,7 +52,6 @@ async function SettingsContent({
 }) {
   const t = await getTranslations("Settings");
   const tApp = await getTranslations("App");
-  const tFlow = await getTranslations("DataFlow");
   const user = await getCurrentUser();
   const locale = (await getLocale()) as Settings["locale"];
 
@@ -91,19 +93,50 @@ async function SettingsContent({
         )}
       </section>
 
-      <section className="flex flex-col gap-4 rounded-2xl border bg-card p-6">
-        <h2 className="font-semibold">{t("connections.title")}</h2>
-        {/* Where the data comes from (DATA-5), and the steps (DATA-4). */}
-        <p className="text-sm text-muted-foreground">
-          {t("connections.sources")}{" "}
-          <Link
-            href="/guide"
-            className="font-medium text-foreground underline underline-offset-4"
-          >
-            {tFlow("guideLink")}
-          </Link>
-        </p>
-        <DataFlowInfo />
+      <section
+        id="connections"
+        aria-labelledby="connections-title"
+        className="flex scroll-mt-20 flex-col gap-4 rounded-2xl border bg-card p-6"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="connections-title" className="font-semibold">
+            {t("connections.title")}
+          </h2>
+          <InfoTip label={t("connections.infoLabel")}>
+            {t("connections.info")}
+          </InfoTip>
+        </div>
+        {/* Why, and the very short guide (DATA-5, owner feedback 2026-12-19). */}
+        <div className="flex flex-col gap-2 text-sm">
+          <p className="text-muted-foreground">{t("connections.why")}</p>
+          <ol className="flex flex-col gap-1.5">
+            <Step number={1}>
+              {t.rich("connections.steps.order", {
+                strava: (chunks) => (
+                  <ExportLink href={STRAVA_EXPORT_URL}>{chunks}</ExportLink>
+                ),
+                garmin: (chunks) => (
+                  <ExportLink href={garminExportUrl(locale)}>
+                    {chunks}
+                  </ExportLink>
+                ),
+              })}
+            </Step>
+            <Step number={2}>
+              {t.rich("connections.steps.upload", {
+                link: (chunks) => (
+                  <Link
+                    href="/upload"
+                    className="font-medium underline underline-offset-4"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </Step>
+            <Step number={3}>{t("connections.steps.connect")}</Step>
+          </ol>
+        </div>
         <ul className="flex flex-col gap-3 text-sm">
           <li className="flex flex-col gap-2">
             <span className="font-medium">Strava</span>
@@ -118,29 +151,8 @@ async function SettingsContent({
             {garmin.connected ? (
               <GarminSettings status={garmin} />
             ) : (
-              <>
-                <p className="text-muted-foreground">
-                  {t("connections.garminText")}
-                </p>
-                <ConnectGarminButton next="/settings" className="self-start" />
-              </>
+              <ConnectGarminButton next="/settings" className="self-start" />
             )}
-          </li>
-          <li className="flex flex-col gap-2 border-t pt-3">
-            <span className="font-medium">{t("connections.uploadTitle")}</span>
-            <p className="text-muted-foreground">
-              {t("connections.uploadText")}
-            </p>
-            <Link
-              href="/upload"
-              className={buttonVariants({
-                variant: "outline",
-                size: "sm",
-                className: "self-start",
-              })}
-            >
-              {t("connections.uploadLink")}
-            </Link>
           </li>
         </ul>
       </section>
@@ -186,5 +198,17 @@ async function SettingsContent({
         </form>
       </section>
     </div>
+  );
+}
+
+/** A numbered step of the short guide: the number in a small circle, then the text. */
+function Step({ number, children }: { number: number; children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-2">
+      <span className="mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
+        {number}
+      </span>
+      <span>{children}</span>
+    </li>
   );
 }
