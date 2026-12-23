@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
 import { DemoNav } from "@/features/demo/demo-nav";
 import { Link } from "@/i18n/navigation";
+
+/**
+ * Keeps the demo's many sub-pages (every filter and tab) out of search, so the landing page and the
+ * guide stand out. Their links are still followed. The demo's first page opts back in.
+ */
+export const metadata: Metadata = { robots: { index: false, follow: true } };
 
 /** The public demo (UI_SPEC screen map): the app's pages with made-up training, read-only. */
 export default function DemoLayout({
