@@ -21,6 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${t("title")} · Stramin`,
     alternates: pageAlternates(locale, "/demo"),
+    // The one demo page that belongs in search (see demo/layout.tsx).
+    robots: { index: true, follow: true },
   };
 }
 
